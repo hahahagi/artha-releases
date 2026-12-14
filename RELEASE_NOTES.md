@@ -1,8 +1,9 @@
-## Artha v1.0.2 (Build 3)
+## Artha v1.1.0
 
 ### Yang Baru
-- [Isi ringkasan perubahan atau perbaikan di versi ini]
+- Pencatatan utang dan piutang, baik cicilan maupun pinjaman teman.
+- Pencatatan arus kas dan pengaturan anggaran tetap tersedia seperti biasa.
 
 ### Catatan Pembaruan
-- Ekspor cadangan data (Backup) dari menu Pengaturan sebelum memperbarui aplikasi.
-- Pasang file `.apk` langsung di atas aplikasi yang sudah ada tanpa menghapus versi lama.
+- Simpan cadangan data lewat menu Pengaturan sebelum memperbarui aplikasi.
+- Pasang langsung di atas aplikasi yang sudah ada tanpa menghapus versi lama.
