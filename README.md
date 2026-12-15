@@ -16,22 +16,24 @@ Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau log
 ## Tampilan Aplikasi
 
 <p align="center">
-  <img src="./screenshots/01-dashboard-light.jpg" alt="Beranda Artha mode terang" width="19%">
-  <img src="./screenshots/02-transactions-light.jpg" alt="Daftar transaksi Artha mode terang" width="19%">
-  <img src="./screenshots/03-budget-light.jpg" alt="Budgeting bulanan Artha mode terang" width="19%">
-  <img src="./screenshots/04-wallets-light.jpg" alt="Daftar dompet Artha mode terang" width="19%">
-  <img src="./screenshots/05-input-light.jpg" alt="Catat transaksi Artha mode terang" width="19%">
+  <img src="./screenshots/01-dashboard-light.jpg" alt="Beranda Artha mode terang" width="15%">
+  <img src="./screenshots/02-transactions-light.jpg" alt="Daftar transaksi Artha mode terang" width="15%">
+  <img src="./screenshots/03-budget-light.jpg" alt="Budgeting bulanan Artha mode terang" width="15%">
+  <img src="./screenshots/04-wallets-light.jpg" alt="Daftar dompet Artha mode terang" width="15%">
+  <img src="./screenshots/05-input-light.jpg" alt="Catat transaksi Artha mode terang" width="15%">
+  <img src="./screenshots/06-debts-light.jpg" alt="Utang dan piutang Artha mode terang" width="15%">
 </p>
 
 <details>
 <summary>Lihat tampilan Dark Mode</summary>
 
 <p align="center">
-  <img src="./screenshots/01-dashboard-dark.jpg" alt="Beranda Artha mode gelap" width="19%">
-  <img src="./screenshots/02-transactions-dark.jpg" alt="Daftar transaksi Artha mode gelap" width="19%">
-  <img src="./screenshots/03-budget-dark.jpg" alt="Budgeting bulanan Artha mode gelap" width="19%">
-  <img src="./screenshots/04-wallets-dark.jpg" alt="Daftar dompet Artha mode gelap" width="19%">
-  <img src="./screenshots/05-input-dark.jpg" alt="Catat transaksi Artha mode gelap" width="19%">
+  <img src="./screenshots/01-dashboard-dark.jpg" alt="Beranda Artha mode gelap" width="15%">
+  <img src="./screenshots/02-transactions-dark.jpg" alt="Daftar transaksi Artha mode gelap" width="15%">
+  <img src="./screenshots/03-budget-dark.jpg" alt="Budgeting bulanan Artha mode gelap" width="15%">
+  <img src="./screenshots/04-wallets-dark.jpg" alt="Daftar dompet Artha mode gelap" width="15%">
+  <img src="./screenshots/05-input-dark.jpg" alt="Catat transaksi Artha mode gelap" width="15%">
+  <img src="./screenshots/06-debts-dark.jpg" alt="Utang dan piutang Artha mode gelap" width="15%">
 </p>
 
 </details>
