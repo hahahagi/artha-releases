@@ -310,11 +310,12 @@ html[data-theme="dark"] .theme-icon-btn .icon-moon {
 }
 
 .phone-screen {
+  position: relative;
   width: 100%;
   border-radius: 22px;
   overflow: hidden;
   aspect-ratio: 9 / 20;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-subtle);
 }
 
 .phone-screen img {
@@ -548,6 +549,48 @@ html.js-ready .stage-tabs.has-indicator .stage-tab[aria-selected="true"] {
 
 #stage-screenshot.is-swapping {
   opacity: 0;
+}
+
+@keyframes stage-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes stage-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.phone-screen.is-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(128, 128, 128, 0.08) 50%, transparent 80%);
+  background-size: 200% 100%;
+  animation: stage-shimmer 1.1s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.phone-screen.is-loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-subtle);
+  border-top-color: var(--text-accent-teal);
+  animation: stage-spin 700ms linear infinite;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .stage-body {

@@ -59,6 +59,164 @@
 
   var currentScreen = 'dashboard';
   var stageSwapToken = 0;
+  var stageSwapTimer = null;
+  var imageCache = new Map();
+  var activePreloadImg = null;
+  var preloadScheduled = false;
+  var preloadActive = false;
+
+  function getScreenSrc(screenKey, theme) {
+    var screen = SCREENS[screenKey] || SCREENS.dashboard;
+    var activeTheme = theme === 'dark' ? 'dark' : 'light';
+    return 'screenshots/' + screen.file + '-' + activeTheme + '.jpg';
+  }
+
+  function isImageCached(src) {
+    return imageCache.get(src) === 'loaded';
+  }
+
+  function markImgLoadedWhenReady(img, src) {
+    if (!img || !src || isImageCached(src)) return;
+    if (img.complete && img.naturalWidth > 0) {
+      imageCache.set(src, 'loaded');
+      return;
+    }
+    var onLoad = function () {
+      img.removeEventListener('load', onLoad);
+      if (img.naturalWidth > 0) {
+        imageCache.set(src, 'loaded');
+      }
+    };
+    img.addEventListener('load', onLoad);
+  }
+
+  function scheduleIdleTask(fn, delayMs) {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(function () {
+        window.setTimeout(fn, delayMs);
+      }, { timeout: 600 });
+      return;
+    }
+    window.setTimeout(fn, Math.max(delayMs, 80));
+  }
+
+  function getNextPreloadSrc() {
+    var activeTheme = getActiveTheme();
+    var oppositeTheme = activeTheme === 'dark' ? 'light' : 'dark';
+    var keys = Object.keys(SCREENS);
+    var i;
+    var src;
+
+    for (i = 0; i < keys.length; i++) {
+      if (keys[i] === currentScreen) continue;
+      src = getScreenSrc(keys[i], activeTheme);
+      if (!imageCache.has(src)) return src;
+    }
+
+    src = getScreenSrc(currentScreen, activeTheme);
+    if (!imageCache.has(src)) return src;
+
+    for (i = 0; i < keys.length; i++) {
+      src = getScreenSrc(keys[i], oppositeTheme);
+      if (!imageCache.has(src)) return src;
+    }
+
+    return null;
+  }
+
+  function preloadImage(src, done) {
+    if (!src || imageCache.has(src)) {
+      done();
+      return;
+    }
+
+    var img = new Image();
+    var settled = false;
+    var timeoutId = null;
+
+    activePreloadImg = img;
+    imageCache.set(src, 'loading');
+    img.decoding = 'async';
+
+    var finish = function (ok) {
+      if (settled) return;
+      settled = true;
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      img.onload = null;
+      img.onerror = null;
+      if (activePreloadImg === img) {
+        activePreloadImg = null;
+      }
+
+      if (ok && img.naturalWidth > 0) {
+        imageCache.set(src, 'loaded');
+      } else if (!isImageCached(src)) {
+        imageCache.set(src, 'error');
+      }
+      done();
+    };
+
+    var handleLoad = function () {
+      if (typeof img.decode === 'function') {
+        img.decode().then(
+          function () { finish(true); },
+          function () { finish(img.naturalWidth > 0); }
+        );
+      } else {
+        finish(true);
+      }
+    };
+
+    img.onload = handleLoad;
+    img.onerror = function () {
+      finish(false);
+    };
+
+    timeoutId = window.setTimeout(function () {
+      finish(img.complete && img.naturalWidth > 0);
+    }, 8000);
+
+    img.src = src;
+
+    if (img.complete && img.naturalWidth > 0) {
+      handleLoad();
+    }
+  }
+
+  function runPreloadQueue() {
+    if (preloadActive) return;
+    var nextSrc = getNextPreloadSrc();
+    if (!nextSrc) return;
+
+    preloadActive = true;
+    preloadImage(nextSrc, function () {
+      preloadActive = false;
+      if (getNextPreloadSrc()) {
+        scheduleIdleTask(runPreloadQueue, 40);
+      }
+    });
+  }
+
+  function initImagePreload() {
+    if (preloadScheduled) return;
+    preloadScheduled = true;
+
+    var start = function () {
+      scheduleIdleTask(runPreloadQueue, 120);
+    };
+
+    if (document.readyState === 'complete') {
+      start();
+    } else {
+      var onWindowLoad = function () {
+        window.removeEventListener('load', onWindowLoad);
+        start();
+      };
+      window.addEventListener('load', onWindowLoad);
+    }
+  }
 
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -159,10 +317,11 @@
 
     var heroImg = document.getElementById('hero-screenshot');
     if (heroImg) {
-      var heroSrc = 'screenshots/01-dashboard-' + normalized + '.jpg';
+      var heroSrc = getScreenSrc('dashboard', normalized);
       if (heroImg.getAttribute('src') !== heroSrc) {
         heroImg.setAttribute('src', heroSrc);
       }
+      markImgLoadedWhenReady(heroImg, heroSrc);
     }
 
     document.querySelectorAll('[data-theme-option]').forEach(function (btn) {
@@ -196,44 +355,6 @@
       stageCard.setAttribute('data-tint', screen.tint);
     }
 
-    var stageImg = document.getElementById('stage-screenshot');
-    if (stageImg) {
-      var nextSrc = 'screenshots/' + screen.file + '-' + activeTheme + '.jpg';
-      var srcChanged = stageImg.getAttribute('src') !== nextSrc;
-      stageImg.setAttribute('alt', 'Pratinjau layar ' + screen.label + ' Artha mode ' + themeName);
-
-      if (srcChanged) {
-        if (shouldAnimate) {
-          var token = ++stageSwapToken;
-          var done = false;
-          var finishSwap = function () {
-            if (done || token !== stageSwapToken) return;
-            done = true;
-            stageImg.onload = null;
-            stageImg.onerror = null;
-            stageImg.classList.remove('is-swapping');
-            replayStageAnim(stageImg);
-          };
-
-          stageImg.classList.remove('stage-swap-anim');
-          stageImg.classList.add('is-swapping');
-          stageImg.onload = finishSwap;
-          stageImg.onerror = finishSwap;
-          stageImg.setAttribute('src', nextSrc);
-
-          if (stageImg.complete && stageImg.naturalWidth > 0) {
-            finishSwap();
-          }
-        } else {
-          stageSwapToken++;
-          stageImg.onload = null;
-          stageImg.onerror = null;
-          stageImg.classList.remove('is-swapping', 'stage-swap-anim');
-          stageImg.setAttribute('src', nextSrc);
-        }
-      }
-    }
-
     var indexEl = document.getElementById('stage-screen-index');
     var badgeEl = document.getElementById('stage-screen-badge');
     var titleEl = document.getElementById('stage-screen-title');
@@ -253,7 +374,6 @@
     if (titleEl) titleEl.textContent = screen.title;
     if (descEl) descEl.textContent = screen.desc;
     if (panelEl) panelEl.setAttribute('aria-labelledby', 'tab-' + currentScreen);
-    if (shouldAnimate) replayStageAnim(copyEl);
 
     document.querySelectorAll('.stage-tab[data-screen]').forEach(function (tab) {
       var selected = tab.getAttribute('data-screen') === currentScreen;
@@ -264,6 +384,113 @@
     var stageTabs = document.querySelector('.stage-tabs');
     if (stageTabs) {
       positionIndicator(stageTabs, '.stage-tab[aria-selected="true"]', shouldAnimate);
+    }
+
+    var stageImg = document.getElementById('stage-screenshot');
+    if (stageImg) {
+      var stageFrame = stageImg.parentElement;
+      var nextSrc = getScreenSrc(currentScreen, activeTheme);
+      var srcChanged = stageImg.getAttribute('src') !== nextSrc;
+      stageImg.setAttribute('alt', 'Pratinjau layar ' + screen.label + ' Artha mode ' + themeName);
+
+      if (srcChanged) {
+        if (stageSwapTimer !== null) {
+          window.clearTimeout(stageSwapTimer);
+          stageSwapTimer = null;
+        }
+
+        if (animate) {
+          var token = ++stageSwapToken;
+          var done = false;
+          var decodeStarted = false;
+          var cached = isImageCached(nextSrc);
+
+          var revealStage = function (loadedOk) {
+            if (done || token !== stageSwapToken) return;
+            done = true;
+            if (stageSwapTimer !== null) {
+              window.clearTimeout(stageSwapTimer);
+              stageSwapTimer = null;
+            }
+            stageImg.onload = null;
+            stageImg.onerror = null;
+
+            if (loadedOk && stageImg.naturalWidth > 0) {
+              imageCache.set(nextSrc, 'loaded');
+            }
+            if (stageFrame) stageFrame.classList.remove('is-loading');
+            if (panelEl) panelEl.removeAttribute('aria-busy');
+            stageImg.classList.remove('is-swapping');
+
+            if (shouldAnimate) {
+              replayStageAnim(stageImg);
+              if (cached) {
+                replayStageAnim(copyEl);
+              }
+            }
+          };
+
+          var startDecode = function () {
+            if (decodeStarted || done || token !== stageSwapToken) return;
+            decodeStarted = true;
+            stageImg.onload = null;
+            stageImg.onerror = null;
+
+            if (typeof stageImg.decode === 'function') {
+              stageImg.decode().then(
+                function () {
+                  revealStage(true);
+                },
+                function () {
+                  revealStage(stageImg.naturalWidth > 0);
+                }
+              );
+            } else {
+              revealStage(true);
+            }
+          };
+
+          stageImg.classList.remove('stage-swap-anim');
+          stageImg.classList.add('is-swapping');
+          stageImg.decoding = 'async';
+          stageImg.loading = 'eager';
+
+          if (!cached) {
+            if (stageFrame) stageFrame.classList.add('is-loading');
+            if (panelEl) panelEl.setAttribute('aria-busy', 'true');
+            if (shouldAnimate) replayStageAnim(copyEl);
+          } else {
+            if (stageFrame) stageFrame.classList.remove('is-loading');
+            if (panelEl) panelEl.removeAttribute('aria-busy');
+          }
+
+          stageImg.onload = startDecode;
+          stageImg.onerror = function () {
+            revealStage(false);
+          };
+
+          stageSwapTimer = window.setTimeout(function () {
+            revealStage(stageImg.complete && stageImg.naturalWidth > 0);
+          }, cached ? 1500 : 6000);
+
+          stageImg.setAttribute('src', nextSrc);
+
+          if (stageImg.complete && stageImg.naturalWidth > 0) {
+            startDecode();
+          }
+        } else {
+          stageSwapToken++;
+          stageImg.onload = null;
+          stageImg.onerror = null;
+          if (stageFrame) stageFrame.classList.remove('is-loading');
+          if (panelEl) panelEl.removeAttribute('aria-busy');
+          stageImg.classList.remove('is-swapping', 'stage-swap-anim');
+          stageImg.setAttribute('src', nextSrc);
+          markImgLoadedWhenReady(stageImg, nextSrc);
+        }
+      } else {
+        markImgLoadedWhenReady(stageImg, nextSrc);
+      }
     }
   }
 
@@ -502,6 +729,7 @@
     document.documentElement.classList.add('js-ready');
     initThemeControls();
     initStageTabs();
+    initImagePreload();
     initIndicatorRecalc();
     initScrollReveal();
     fetchLatestRelease();
