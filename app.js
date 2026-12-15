@@ -2,6 +2,7 @@
   'use strict';
 
   var THEME_STORAGE_KEY = 'artha-theme';
+  var DEFAULT_THEME = 'light';
   var RELEASES_API_URL = 'https://api.github.com/repos/hahahagi/artha-releases/releases/latest';
 
   var SCREENS = {
@@ -127,19 +128,12 @@
     }
   }
 
-  function getSystemTheme() {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  }
-
   function getActiveTheme() {
     var attr = document.documentElement.getAttribute('data-theme');
     if (attr === 'dark' || attr === 'light') {
       return attr;
     }
-    return getStoredTheme() || getSystemTheme();
+    return getStoredTheme() || DEFAULT_THEME;
   }
 
   function applyTheme(theme, persist, animate) {
@@ -274,7 +268,7 @@
   }
 
   function initThemeControls() {
-    applyTheme(getStoredTheme() || getSystemTheme(), false, false);
+    applyTheme(getStoredTheme() || DEFAULT_THEME, false, false);
 
     document.querySelectorAll('[data-theme-option]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -289,20 +283,6 @@
         var next = getActiveTheme() === 'dark' ? 'light' : 'dark';
         applyTheme(next, true, true);
       });
-    }
-
-    if (window.matchMedia) {
-      var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      var handleSystemChange = function (event) {
-        if (!getStoredTheme()) {
-          applyTheme(event.matches ? 'dark' : 'light', false, true);
-        }
-      };
-      if (typeof mediaQuery.addEventListener === 'function') {
-        mediaQuery.addEventListener('change', handleSystemChange);
-      } else if (typeof mediaQuery.addListener === 'function') {
-        mediaQuery.addListener(handleSystemChange);
-      }
     }
   }
 
