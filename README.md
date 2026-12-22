@@ -9,7 +9,7 @@ Artha adalah aplikasi pencatat arus kas dan budgeting harian untuk Android. Apli
 
 ## Unduh APK
 
-Unduh versi terbaru melalui halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+Unduh **Artha v1.2.0** (`artha-v1.2.0.apk`) langsung dari [Unduhan Langsung v1.2.0](https://github.com/hahahagi/artha-releases/releases/download/v1.2.0/artha-v1.2.0.apk) atau lihat seluruh rilis di halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 
 Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau login.
 
@@ -40,7 +40,7 @@ Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau log
 
 ## Fitur Utama
 
-- **Multi-Dompet & Transfer:** Pisahkan saldo tunai, rekening bank, dan e-wallet dalam satu tempat. Saat memindahkan saldo antar dompet, biaya admin dicatat terpisah agar tidak mencemari laporan pengeluaran bulanan.
+- **Multi-Dompet & Transfer:** Pisahkan **Saldo Siap Pakai** dari dompet berlabel **Simpanan** serta pantau **Total Aset** langsung dari Dashboard. Biaya admin transfer antar dompet dicatat terpisah agar tidak mencemari laporan pengeluaran bulanan.
 - **Pencatatan Harian Cepat:** Catat pemasukan dan pengeluaran dengan cepat, lengkap dengan pencarian riwayat transaksi. Saldo dompet tetap boleh bernilai minus apabila Anda lupa mencatat pemasukan lebih dulu.
 - **Budgeting Bulanan:** Tetapkan target pengeluaran per kategori dengan indikator warna saat pemakaian mendekati atau melewati batas. Target dari bulan lalu bisa disalin langsung tanpa perlu mengatur ulang dari awal.
 - **Utang & Piutang:** Catat cicilan maupun pinjaman ke teman beserta riwayat pembayarannya agar tidak ada yang terlewat.
@@ -48,10 +48,10 @@ Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau log
 
 ## Cara Instalasi & Update
 
-1. Unduh file `.apk` terbaru dari halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+1. Unduh file `artha-v1.2.0.apk` dari [tautan rilis v1.2.0](https://github.com/hahahagi/artha-releases/releases/download/v1.2.0/artha-v1.2.0.apk) atau halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 2. Buka file `.apk` yang sudah terunduh di perangkat Android Anda untuk memulai pemasangan.
 3. Bila diminta, aktifkan izin instalasi aplikasi dari sumber tidak dikenal pada browser atau pengelola file yang Anda pakai, lalu lanjutkan hingga selesai.
 4. Untuk memperbarui ke versi baru, pasang file `.apk` terbaru langsung menimpa aplikasi yang sudah terpasang.
 
 > [!WARNING]
-> **Selalu ekspor cadangan data (Backup)** dari menu Pengaturan sebelum menginstal versi baru atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan Anda tetap aman.
+> **Selalu ekspor Backup JSON** dari menu Pengaturan sebelum menginstal **v1.2.0** (migrasi DB v3) atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan Anda tetap aman. Berkas Backup JSON v2 lama tetap kompatibel untuk di-restore di v1.2.0.

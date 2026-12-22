@@ -12,7 +12,7 @@
       tint: 'teal',
       index: 'Layar 01 / 06',
       title: 'Ringkasan Kondisi Harian',
-      desc: 'Semua posisi saldo utama, total pemasukan, dan total pengeluaran bulan berjalan tampil langsung di satu layar pembuka. Kamu juga bisa memantau ringkasan aktivitas terbaru tanpa harus berpindah menu.'
+      desc: 'Menampilkan Saldo Siap Pakai yang terpisah dari dompet simpanan, ditambah baris Total Aset yang bisa diketuk untuk melihat rinciannya. Total pemasukan, pengeluaran bulan berjalan, dan aktivitas terbaru tetap tampil langsung di layar pembuka.'
     },
     transactions: {
       file: '02-transactions',
@@ -20,7 +20,7 @@
       tint: 'coral',
       index: 'Layar 02 / 06',
       title: 'Riwayat Arus Uang Rapi',
-      desc: 'Setiap catatan masuk dan keluar dikelompokkan urut per hari lengkap dengan kategori serta dompet sumbernya. Tersedia penyaring cepat untuk menelusuri histori pengeluaran di periode tertentu.'
+      desc: 'Catatan masuk dan keluar dikelompokkan urut per hari dengan header ter-pin berisi pemilih bulan dan tombol cari cepat. Ketuk ulang tab aktif kapan saja untuk kembali cepat ke bagian atas daftar.'
     },
     budget: {
       file: '03-budget',
@@ -35,8 +35,8 @@
       label: 'Dompet',
       tint: 'teal',
       index: 'Layar 04 / 06',
-      title: 'Pantauan Kantong Tunai & Rekening',
-      desc: 'Lihat daftar seluruh kantong penyimpanan dana—mulai dari uang tunai, rekening bank, sampai dompet digital—beserta saldonya masing-masing. Pindah dana antar kantong tercatat rapi dengan jejak yang jelas.'
+      title: 'Dompet & Utang Terpadu',
+      desc: 'Layar Dompet & Utang menampilkan seluruh kantong tunai, rekening bank, dan e-wallet lengkap dengan lencana Simpanan untuk menandai dompet tabungan. Akses halaman Pengaturan terpisah tersedia langsung lewat ikon gerigi.'
     },
     input: {
       file: '05-input',
@@ -44,16 +44,16 @@
       tint: 'coral',
       index: 'Layar 05 / 06',
       title: 'Layar Input Cepat & Ringkas',
-      desc: 'Pilih jenis transaksi, masukkan nominal Rupiah lewat papan angka besar, lalu tentukan kategori dan dompetnya. Formulir dirancang ringkas agar pencatatan harian terasa ringan dilakukan kapan saja.'
+      desc: 'Pilih jenis transaksi, masukkan nominal Rupiah lewat papan angka besar, lalu tentukan kategori dan dompetnya. Pemilih dompet langsung menampilkan sisa saldo terkini agar pencatatan lebih akurat.'
     },
     debts: {
       file: '06-debts',
       label: 'Utang',
       tint: 'mustard',
       index: 'Layar 06 / 06',
-      badge: 'Baru di v1.1',
+      badge: 'Diperbarui di v1.2',
       title: 'Daftar Cicilan & Pinjaman Aktif',
-      desc: 'Lihat daftar cicilan aktif dan pinjaman teman lengkap dengan sisa tagihan masing-masing dalam satu layar. Setiap catatan juga menampilkan bilah progres pelunasan beserta jumlah angsuran yang sudah masuk.'
+      desc: 'Pantau daftar cicilan aktif, pinjaman teman, dan progres pelunasan dalam satu layar yang rapi. Pengelolaan cicilan serta arsip kini lebih bersih tanpa tombol mengambang ganda.'
     }
   };
 
