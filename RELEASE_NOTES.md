@@ -20,4 +20,4 @@
 - **Wajib ekspor Backup JSON** lewat menu **Pengaturan** sebelum memperbarui ke **v1.2.0** (migrasi otomatis ke DB v3).
 - Kompatibel mundur: berkas **Backup JSON v2** lama tetap dapat di-restore di v1.2.0.
 - Pasang langsung menimpa versi sebelumnya tanpa menghapus aplikasi lama.
-- Berkas: `artha-v1.2.0.apk` (SHA-256: `3F3B193C3ED510749C322587812C7881F9212C110FE562484C909AACCDD7E3E6`).
+- Berkas: [`artha-android-v1.2.0+6.apk`](https://github.com/hahahagi/artha-releases/releases/download/v1.2.0/artha-android-v1.2.0+6.apk) (SHA-256: `3F3B193C3ED510749C322587812C7881F9212C110FE562484C909AACCDD7E3E6`).
