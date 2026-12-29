@@ -9,7 +9,7 @@ Artha adalah aplikasi pencatat arus kas dan budgeting harian untuk Android. Apli
 
 ## Unduh APK
 
-Unduh **Artha v1.3.0** (`artha-android-v1.3.0+7.apk`) langsung dari [Unduhan Langsung v1.3.0](https://github.com/hahahagi/artha-releases/releases/download/v1.3.0/artha-android-v1.3.0+7.apk) atau lihat seluruh rilis di halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+Unduh **Artha v1.3.1+8** (`artha-android-v1.3.1+8.apk`) langsung dari [Unduhan Langsung v1.3.1](https://github.com/hahahagi/artha-releases/releases/download/v1.3.1/artha-android-v1.3.1+8.apk) atau lihat seluruh rilis di halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 
 Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau login.
 
@@ -48,10 +48,10 @@ Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau log
 
 ## Cara Instalasi & Update
 
-1. Unduh file `artha-android-v1.3.0+7.apk` dari [tautan rilis v1.3.0](https://github.com/hahahagi/artha-releases/releases/download/v1.3.0/artha-android-v1.3.0+7.apk) atau halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+1. Unduh file `artha-android-v1.3.1+8.apk` dari [tautan rilis v1.3.1](https://github.com/hahahagi/artha-releases/releases/download/v1.3.1/artha-android-v1.3.1+8.apk) atau halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 2. Buka file `.apk` yang sudah terunduh di perangkat Android Anda untuk memulai pemasangan.
 3. Bila diminta, aktifkan izin instalasi aplikasi dari sumber tidak dikenal pada browser atau pengelola file yang Anda pakai, lalu lanjutkan hingga selesai.
 4. Untuk memperbarui ke versi baru, pasang file `.apk` terbaru langsung menimpa aplikasi yang sudah terpasang.
 
 > [!WARNING]
-> **Selalu ekspor Backup JSON** dari menu Pengaturan sebelum menginstal **v1.3.0** (migrasi DB v4) atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan Anda tetap aman. Berkas Backup JSON v2 dan v3 lama tetap kompatibel untuk di-restore di v1.3.0.
+> **Selalu ekspor Backup JSON** dari menu Pengaturan sebelum menginstal **v1.3.1+8** (DB v4) atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan Anda tetap aman. Berkas Backup JSON v2 dan v3 lama tetap kompatibel untuk di-restore di v1.3.1+8.
