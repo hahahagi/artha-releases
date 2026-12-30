@@ -86,7 +86,7 @@ export function PhoneStage({
 
   return (
     <div
-      className="mx-auto w-full max-w-[324px] rounded-[36px] border border-[var(--border-subtle)] bg-[var(--phone-bezel)] p-[10px]"
+      className="mx-auto w-full max-w-[318px] rounded-[34px] border border-[var(--border-subtle)] bg-[var(--phone-bezel)] p-[8px]"
       data-testid="stage-phone-stage"
     >
       <div
@@ -98,13 +98,13 @@ export function PhoneStage({
         {/* Status bar */}
         <div
           className={[
-            'flex shrink-0 items-center justify-between px-4 pt-2.5 pb-1 text-[10px] font-semibold transition-colors duration-300',
+            'flex shrink-0 items-center justify-between px-4 pt-2 pb-1 text-[10px] font-semibold transition-colors duration-300',
             statusBarBg,
           ].join(' ')}
         >
           <span className="tabular-nums-artha">09:44</span>
           <span
-            className="h-[12px] w-[52px] rounded-full bg-[var(--phone-bezel)]"
+            className="h-[10px] w-[46px] rounded-full bg-[var(--phone-bezel)]"
             aria-hidden="true"
           />
           <span className="inline-flex items-center gap-1">
@@ -139,12 +139,7 @@ export function PhoneStage({
             type="button"
             onClick={() => onTabChange(activeTab === 'dashboard' ? 'transaksi' : 'dashboard')}
             aria-label={activeTab === 'dashboard' ? 'Lihat riwayat transaksi' : 'Kembali ke dashboard'}
-            className={[
-              'absolute right-3 bottom-[68px] inline-flex h-11 w-11 items-center justify-center rounded-[14px] border transition-colors',
-              activeTab === 'budget-insight'
-                ? 'border-white/15 bg-[#181E1B] text-[#FAFCE8]'
-                : 'border-[var(--border-subtle)] bg-[var(--text-primary)] text-[var(--bg-canvas)]',
-            ].join(' ')}
+            className="absolute right-3 bottom-[68px] inline-flex h-11 w-11 items-center justify-center rounded-[15px] border border-[var(--border-subtle)]/40 bg-[var(--text-primary)] text-[var(--bg-canvas)] transition-colors"
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -226,13 +221,13 @@ function DashboardScreen({
       {/* Saldo Siap Pakai directly on canvas (matches real Artha UI) */}
       <div className="pt-1">
         <p className="text-[11px] font-medium text-[var(--text-secondary)]">Saldo Siap Pakai</p>
-        <p className="mt-0.5 text-[26px] font-extrabold leading-tight tracking-[-0.025em]">
+        <p className="mt-0.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.025em]">
           <RupiahCountUp value={3450000} />
         </p>
         <button
           type="button"
           onClick={() => onNavigate('dompet-utang')}
-          className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--text-secondary)] tabular-nums-artha hover:text-[var(--text-primary)]"
+          className="mt-1 inline-flex items-center gap-0.5 text-[10px] font-medium text-[var(--text-secondary)] tabular-nums-artha hover:text-[var(--text-primary)]"
         >
           <span>Total Aset: Rp 12.850.000 (1 simpanan)</span>
           <ChevronRight className="h-3 w-3" aria-hidden="true" />
@@ -241,20 +236,20 @@ function DashboardScreen({
 
       {/* 2 Summary cards */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--chip-teal-bg)] text-[var(--text-accent-teal)]">
+        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--chip-teal-bg)] text-[var(--text-accent-teal)]">
             <ArrowDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <p className="mt-2 text-[10px] text-[var(--text-secondary)]">Pemasukan</p>
+          <p className="mt-2.5 text-[10px] text-[var(--text-secondary)]">Pemasukan</p>
           <p className="text-[12px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
             +Rp 7.200.000
           </p>
         </div>
-        <div className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--chip-coral-bg)] text-[var(--expense-text)]">
+        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--chip-coral-bg)] text-[var(--expense-text)]">
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <p className="mt-2 text-[10px] text-[var(--text-secondary)]">Pengeluaran</p>
+          <p className="mt-2.5 text-[10px] text-[var(--text-secondary)]">Pengeluaran</p>
           <p className="text-[12px] font-bold text-[var(--expense-text)] tabular-nums-artha">
             -Rp 3.750.000
           </p>
@@ -265,7 +260,7 @@ function DashboardScreen({
       <button
         type="button"
         onClick={() => onNavigate('budget-insight')}
-        className="flex w-full items-center justify-between rounded-[16px] border border-dashed border-[var(--text-secondary)]/45 bg-[var(--bg-subtle)]/70 px-3 py-2 text-left text-[10px]"
+        className="flex w-full items-center justify-between rounded-[16px] border border-dashed border-[var(--text-secondary)]/45 bg-[var(--bg-subtle)]/75 px-3 py-2 text-left text-[10px]"
       >
         <span className="font-medium text-[var(--text-secondary)]">Sisa Budget Desember</span>
         <span className="font-bold text-[var(--text-primary)] tabular-nums-artha">
@@ -273,8 +268,20 @@ function DashboardScreen({
         </span>
       </button>
 
+      {/* Active debt quick strip (matches real Artha dashboard) */}
+      <button
+        type="button"
+        onClick={() => onNavigate('dompet-utang')}
+        className="flex w-full items-center justify-between rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-left text-[10px]"
+      >
+        <span className="font-medium text-[var(--text-secondary)] tabular-nums-artha">
+          1 Utang aktif &bull; Sisa Rp 1.500.000
+        </span>
+        <ChevronRight className="h-3 w-3 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+      </button>
+
       {/* Tren Pengeluaran mini chart */}
-      <div className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+      <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-bold">Tren Pengeluaran</p>
           <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[9px] font-semibold text-[var(--text-secondary)] tabular-nums-artha">
@@ -291,6 +298,11 @@ function DashboardScreen({
             className="mt-2 h-[54px] w-full overflow-visible"
             aria-hidden="true"
           >
+            <path
+              d="M 8 52 L 54 52 L 100 50 L 146 47 C 172 47 186 58 206 38 L 232 14 L 232 56 L 8 56 Z"
+              fill="var(--coral-bg)"
+              fillOpacity="0.12"
+            />
             <path
               d="M 8 52 L 54 52 L 100 50 L 146 47 C 172 47 186 58 206 38 L 232 14"
               fill="none"
@@ -332,10 +344,10 @@ function DashboardScreen({
             Lihat semua
           </button>
         </div>
-        <div className="divide-y divide-[var(--border-subtle)] rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5">
-          <div className="flex items-center justify-between gap-2 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--chip-coral-bg)] text-[var(--expense-text)]">
+        <div className="divide-y divide-[var(--border-subtle)] rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3">
+          <div className="flex items-center justify-between gap-2 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--chip-coral-bg)] text-[var(--expense-text)]">
                 <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -347,9 +359,9 @@ function DashboardScreen({
               -Rp 28.000
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--chip-teal-bg)] text-[var(--text-accent-teal)]">
+          <div className="flex items-center justify-between gap-2 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--chip-teal-bg)] text-[var(--text-accent-teal)]">
                 <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -420,8 +432,8 @@ function TransaksiScreen() {
 
       <div className="space-y-2.5 px-3.5 pt-2.5">
         {/* Search pill */}
-        <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[10px] text-[var(--text-secondary)]">
-          <Search className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[10px] text-[var(--text-secondary)]">
+          <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">Cari catatan, kategori, dompet...</span>
         </div>
 
@@ -588,15 +600,18 @@ function BudgetInsightScreen() {
   return (
     <div className="space-y-2.5 px-3.5 pt-1.5 pb-16">
       {/* Top teal bar matching real Artha Budget */}
-      <div className="flex items-center justify-between gap-2 text-[#FAFCE8]">
-        <span className="text-[9px] font-bold tracking-[0.06em] uppercase opacity-80">
+      <div className="flex items-center justify-between gap-1.5 text-[#FAFCE8]">
+        <span className="truncate text-[9px] font-bold tracking-[0.06em] uppercase opacity-80">
           ARTHA &bull; ANGGARAN
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <span className="inline-flex items-center gap-0.5 rounded-full bg-white/12 px-2 py-0.5 text-[9px] font-semibold tabular-nums-artha">
             <ChevronLeft className="h-2.5 w-2.5" aria-hidden="true" />
             <span>Des 2026</span>
             <ChevronRight className="h-2.5 w-2.5" aria-hidden="true" />
+          </span>
+          <span className="rounded-full bg-white/14 px-2 py-0.5 text-[9px] font-bold">
+            + Budget
           </span>
         </div>
       </div>
@@ -641,11 +656,11 @@ function BudgetInsightScreen() {
             return (
               <div
                 key={cat.name}
-                className="rounded-[18px] bg-[var(--bg-surface)] p-2.5 text-[var(--text-primary)]"
+                className="rounded-[20px] bg-[var(--bg-surface)] p-3 text-[var(--text-primary)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--text-primary)]">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--text-primary)]">
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -665,7 +680,7 @@ function BudgetInsightScreen() {
                     {cat.pct}%
                   </span>
                 </div>
-                <div className="budget-track-stripe mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <div className="budget-track-stripe mt-2.5 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                   <div
                     className="h-full rounded-full"
                     style={{
@@ -679,7 +694,7 @@ function BudgetInsightScreen() {
           })}
 
           {/* Signature Coral Total Terpakai summary card */}
-          <div className="rounded-[18px] bg-[var(--coral-bg)] p-3 text-[#181E1B]">
+          <div className="rounded-[20px] bg-[var(--coral-bg)] p-3.5 text-[#181E1B]">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[9px] font-bold opacity-85">Total Terpakai:</p>
@@ -687,7 +702,7 @@ function BudgetInsightScreen() {
                   Rp 2.510.000 / Rp 3.300.000
                 </p>
                 <p className="mt-0.5 text-[9px] leading-snug opacity-85 tabular-nums-artha">
-                  Tersisa Rp 790.000 dari total budget.
+                  Masih tersisa Rp 790.000 dari total budget.
                 </p>
               </div>
               <span className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-[#181E1B] text-[11px] font-extrabold text-[#FAFCE8] tabular-nums-artha">
@@ -963,12 +978,12 @@ function DompetUtangScreen() {
                 return (
                   <div
                     key={w.name}
-                    className="flex items-center justify-between gap-2 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2"
+                    className="flex items-center justify-between gap-2 rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         className={[
-                          'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                          'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
                           chipBg,
                         ].join(' ')}
                       >
@@ -979,7 +994,7 @@ function DompetUtangScreen() {
                         <p className="text-[9px] text-[var(--text-secondary)]">{w.type}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-[11px] font-bold tabular-nums-artha">
+                    <span className="shrink-0 text-[12px] font-bold tabular-nums-artha">
                       {w.balance}
                     </span>
                   </div>

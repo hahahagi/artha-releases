@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copyWithFallback } from '../utils/copyText';
+import { describe, expect, it } from 'vitest';
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -19,53 +18,15 @@ function collectUiFiles(dir: string): string[] {
   return results;
 }
 
-describe('copyWithFallback and copy guardrails', () => {
-  const originalClipboard = navigator.clipboard;
-  const originalExecCommand = document.execCommand;
-
-  afterEach(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: originalClipboard,
-    });
-    document.execCommand = originalExecCommand;
-    vi.restoreAllMocks();
-  });
-
-  it('falls back to execCommand when Clipboard API rejects', async () => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: vi.fn().mockRejectedValue(new Error('Permission denied')),
-      },
-    });
-    const execMock = vi.fn().mockReturnValue(true);
-    document.execCommand = execMock;
-
-    const result = await copyWithFallback('abc123');
-    expect(result).toEqual({ ok: true, method: 'fallback' });
-    expect(execMock).toHaveBeenCalledWith('copy');
-  });
-
-  it('returns failed cleanly when both Clipboard API and execCommand fail', async () => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: undefined,
-    });
-    document.execCommand = vi.fn().mockReturnValue(false);
-
-    const result = await copyWithFallback('abc123');
-    expect(result).toEqual({ ok: false, method: 'failed' });
-  });
-
-  it('contains no "Anda", em dash, or forbidden Bagian 6 terms in UI source files', () => {
+describe('copy guardrails', () => {
+  it('contains no "Anda", em dash, or forbidden technical terms in UI source files', () => {
     const files = [
       path.join(PROJECT_ROOT, 'index.html'),
       ...collectUiFiles(path.join(PROJECT_ROOT, 'src')),
     ];
 
     const forbiddenWordPattern =
-      /\b(anda|flutter|dart|drift|sqlite|riverpod|json|pro|qris|bayar|donasi)\b/gi;
+      /\b(anda|flutter|dart|drift|sqlite|riverpod|json|pro|qris|bayar|donasi|sha-256|db\s+v\d+)\b/gi;
 
     for (const filePath of files) {
       const content = fs.readFileSync(filePath, 'utf8');

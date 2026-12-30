@@ -30,7 +30,7 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
     description:
       'Saldo Siap Pakai dipisah dari Simpanan, lengkap dengan Total Aset dan tren belanja 6 bulan.',
     highlights: [
-      'Nominal Rupiah sejajar dengan tabular-nums.',
+      'Nominal Rupiah rapi dan sejajar agar cepat dibaca.',
       'Ringkasan sisa budget bulan ini dalam satu baris.',
       'Akses cepat ke transaksi terakhir dan notifikasi.',
     ],

@@ -32,13 +32,12 @@ Referensi visual dasar: `docs/design/artha-landing-ui.figcraft` (halaman `01 Tok
 - **Stack:** Vite + React + TypeScript + Tailwind CSS, dibangun statis ke `dist/` dan di-deploy lewat GitHub Actions ke GitHub Pages (`base: '/'` bila `CNAME` ada, atau `'/artha-releases/'` bila tidak ada).
 - **Gerak Finite React Bits (tanpa WebGL/shader/loop):** Menggunakan satu pustaka gerak ringan (`motion`) yang dibungkus menjadi 3 primitive (`RevealBlock`, `RupiahCountUp` bertipe `tabular-nums`, dan `SmoothTabPanel`). Semua transisi bersifat finite (`once: true`, durasi `300`-`550ms`) dan otomatis dimatikan saat `prefers-reduced-motion: reduce`.
 - **Navbar:** `76px` desktop (`1120px` inner: logo `splash_mark`, 3 link `Tampilan | Keunggulan | Privasi`, saklar tema `Warm Retro` / `Pine Night`, tombol `Unduh APK`); `64px` mobile (logo, tombol ikon tema, `Unduh` `48px`).
-- **Bagian 1 (Hero):** 2 kolom desktop (`gap: 48px`) / 1 kolom mobile; badge `Artha v1.4.1 • Gratis & 100% Offline`, headline natural dengan sapaan "kamu", CTA unduh langsung APK + tombol lihat tampilan, serta `PhoneStage` interaktif Opsi A (mockup UI React hidup).
-- **Bagian 2 (Panggung Interaktif 5 Tab - Opsi A):** Terhubung langsung ke state `PhoneStage` berbasis React dengan 5 tab (`Dashboard`, `Transaksi`, `Budget & Insight`, `Notifikasi Hybrid`, `Dompet & Utang`). Mobile menempatkan 5 pil tab dalam strip horizontal `overflow-x: auto`.
-- **Bagian 3 (3 Kartu Fitur `v1.4.1+10`):** Grid 3 kolom (`gap: 20px`) / 1 kolom mobile (`gap: 16px`), color-blocked dengan kontras sesuai token:
+- **Bagian 1 (Hero) & Bagian 2 (Panggung Interaktif 5 Tab) Terpadu:** Grid 2 kolom desktop (`1fr` + sticky `PhoneStage` kanan `318px`) / 1 kolom mobile; satu frame `PhoneStage` interaktif saja agar tidak ada dua bingkai HP berulang. Hero menampilkan ringkasan singkat ramah pengguna (`Khusus Android • Gratis • Tanpa akun`) tanpa nama berkas teknis, ukuran MB, versi database, atau pil melayang di bawah HP. Panggung di bawah Hero fokus pada strip 5 tab (`Dashboard`, `Transaksi`, `Budget & Insight`, `Notifikasi Hybrid`, `Dompet & Utang`) + kontrol simulasi Notifikasi Hybrid.
+- **Bagian 3 (3 Kartu Fitur `v1.4.1`):** Grid 3 kolom (`gap: 20px`) / 1 kolom mobile (`gap: 16px`), color-blocked dengan kontras sesuai token:
   1. **Coral:** Deteksi Notifikasi Hybrid (preset bank + pilih aplikasi sendiri + saring promo & blokir OTP mutlak).
   2. **Teal:** Insight `Hemat`/`Mepet`/`Boros` + BYOK AI (pakai API key sendiri secara opsional).
   3. **Mustard:** Cashflow Lengkap Offline (dompet likuid/tabungan, budget 80%, utang/piutang, cadangan lokal, ekspor PDF/XLSX/CSV).
-- **Bagian 4 (Privasi, Cara Pasang & Footer):** 3 kartu pilar privasi, panduan pasang APK 3 langkah, kotak peringatan ekspor cadangan data (`warning/bg`), penjelasan jujur izin notifikasi & daftar aplikasi terpasang serta BYOK AI, blok CTA akhir, dan footer tipis berisi tautan GitHub Releases, catatan rilis, kotak SHA-256 + tombol `Salin SHA-256` dengan fallback aman.
+- **Bagian 4 (Privasi, Cara Pasang & Footer):** 3 kartu pilar privasi, panduan pasang APK 3 langkah, kotak peringatan ekspor cadangan data (`warning/bg`), penjelasan jujur izin notifikasi & daftar aplikasi terpasang serta BYOK AI, blok CTA akhir, dan footer ringkas berisi info singkat Artha serta tautan ke GitHub Releases (`Catatan Rilis`).
 
 ## 5. Perilaku Interaksi Phone Stage (Opsi A - React)
 - **5 Tab Panggung Interaktif** (state tersinkron antara Hero & seksi Panggung):
@@ -52,4 +51,4 @@ Referensi visual dasar: `docs/design/artha-landing-ui.figcraft` (halaman `01 Tok
 ## 6. Guardrails Implementasi
 - Tanpa gradien ungu-biru, tanpa WebGL/shader/aurora/partikel/neon glow, tanpa efek blur/glassmorphism, tanpa layout dark bento, dan tanpa animasi infinite loop.
 - Dilarang memakai em dash, emoji berlebihan, sapaan "Anda", atau klise marketing AI.
-- Dilarang menyebut istilah teknis (`Flutter`, `Dart`, `Drift`, `SQLite`, `Riverpod`, `JSON`), monetisasi, `Pro`, `QRIS`, `bayar`, atau `donasi` pada teks UI. Gunakan bahasa pengguna biasa (mis. "cadangan data lokal", "izin daftar aplikasi terpasang", "Transaksi Bank Ganesha").
+- Dilarang menyebut istilah teknis (`Flutter`, `Dart`, `Drift`, `SQLite`, `Riverpod`, `JSON`, `DB v5`, `SHA-256`), monetisasi, `Pro`, `QRIS`, `bayar`, atau `donasi` pada teks UI. Gunakan bahasa pengguna biasa (mis. "cadangan data lokal", "izin daftar aplikasi terpasang", "Transaksi Bank Ganesha").

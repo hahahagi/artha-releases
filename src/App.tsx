@@ -6,12 +6,10 @@ import {
   BellRing,
   Check,
   CheckCircle2,
-  Copy,
   Download,
   ExternalLink,
   Moon,
   ShieldBan,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
@@ -28,7 +26,6 @@ import {
   evaluateDemoNotification,
 } from './domain/notificationDemoEvaluator';
 import type { DemoNotificationId } from './domain/notificationDemoEvaluator';
-import { copyWithFallback } from './utils/copyText';
 
 const FEATURES = [
   {
@@ -36,7 +33,7 @@ const FEATURES = [
     tag: '01 • Lokal',
     title: 'Deteksi Notifikasi Hybrid',
     description:
-      'Preset bank dan pilihan aplikasi sendiri. Promo bisa disaring, kode OTP selalu diblokir di perangkat.',
+      'Preset bank dan pilihan aplikasi sendiri. Promo disaring otomatis, kode OTP selalu diblokir di perangkat.',
     bg: 'var(--coral-bg)',
     ink: 'var(--coral-ink)',
     icon: BellRing,
@@ -44,7 +41,7 @@ const FEATURES = [
   {
     id: 'insight',
     tag: '02 • Insight',
-    title: 'Hemat, Mepet, Boros + BYOK AI',
+    title: 'Hemat, Mepet, Boros',
     description:
       'Ringkasan bulanan offline dengan laju belanja harian. BYOK AI opsional memakai API key sendiri.',
     bg: 'var(--teal-bg)',
@@ -69,7 +66,6 @@ export function App() {
   const [filterPromo, setFilterPromo] = useState<boolean>(true);
   const [selectedNotificationId, setSelectedNotificationId] =
     useState<DemoNotificationId>('bank_ganesha');
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const currentTabMeta = STAGE_TABS.find((tab) => tab.id === activeTab) ?? STAGE_TABS[0];
   const activeSample =
@@ -90,12 +86,6 @@ export function App() {
       const nextEl = document.getElementById(`stage-tab-${targetTab.id}`);
       nextEl?.focus();
     }
-  };
-
-  const handleCopySha = async () => {
-    const result = await copyWithFallback(RELEASE_CONFIG.sha256);
-    setCopyState(result.ok ? 'copied' : 'failed');
-    window.setTimeout(() => setCopyState('idle'), 2600);
   };
 
   const verdictBadgeClass =
@@ -219,9 +209,9 @@ export function App() {
             {/* Hero Ringkas (Kolom 1, Baris 1) */}
             <div className="order-1 lg:col-start-1 lg:row-start-1">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-primary)]">
-                <span>Artha {RELEASE_CONFIG.displayVersion}</span>
+                <span>Artha {RELEASE_CONFIG.versionLabel}</span>
                 <span aria-hidden="true">&bull;</span>
-                <span>Gratis &amp; 100% Offline</span>
+                <span>Gratis &amp; Offline</span>
               </span>
 
               <h1
@@ -231,9 +221,9 @@ export function App() {
                 Catat uang harian lebih tenang, langsung di HP.
               </h1>
 
-              <p className="mt-3 max-w-[540px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Pencatat arus kas Android tanpa internet, akun, dan iklan. Dilengkapi notifikasi
-                hybrid, insight bulanan, dan cadangan data lokal.
+              <p className="mt-3 max-w-[520px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
+                Arus kas, budget, dan dompet Android tanpa internet atau iklan. Semua catatan
+                tersimpan rapi di perangkatmu.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -244,7 +234,7 @@ export function App() {
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 text-[15px] font-semibold text-[var(--bg-canvas)] no-underline whitespace-nowrap transition-opacity hover:opacity-90"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Unduh APK {RELEASE_CONFIG.displayVersion}</span>
+                  <span>Unduh APK {RELEASE_CONFIG.versionLabel}</span>
                 </a>
                 <a
                   href="#tampilan"
@@ -254,9 +244,8 @@ export function App() {
                 </a>
               </div>
 
-              <p className="mt-3 text-[13px] leading-[20px] text-[var(--text-secondary)] tabular-nums-artha">
-                Android &bull; {RELEASE_CONFIG.apkFileName} ({RELEASE_CONFIG.sizeMb} &bull;{' '}
-                {RELEASE_CONFIG.dbVersion})
+              <p className="mt-3 text-[13px] font-medium leading-[20px] text-[var(--text-secondary)]">
+                Khusus Android &bull; Gratis &bull; Tanpa akun
               </p>
             </div>
 
@@ -455,13 +444,6 @@ export function App() {
                 onSelectNotification={setSelectedNotificationId}
                 logoSrc={logoSrc}
               />
-              <div className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-[12px] font-semibold text-[var(--text-primary)]">
-                <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
-                  aria-hidden="true"
-                />
-                <span>100% Offline &bull; Kode OTP Selalu Diblokir</span>
-              </div>
             </div>
           </div>
         </section>
@@ -474,7 +456,7 @@ export function App() {
                 id="features-heading"
                 className="text-[24px] font-bold leading-[32px] tracking-[-0.015em] sm:text-[32px] sm:leading-[40px]"
               >
-                Tiga keunggulan utama di {RELEASE_CONFIG.version}
+                Tiga keunggulan utama di {RELEASE_CONFIG.versionLabel}
               </h2>
               <p className="mt-2 text-[16px] leading-[26px] text-[var(--text-secondary)]">
                 Ringan dipakai harian, jujur saat anggaran mepet, aman di HP sendiri.
@@ -531,8 +513,8 @@ export function App() {
                     Izin Notifikasi &amp; Aplikasi
                   </h3>
                   <p className="mt-2 text-[15px] leading-[24px] text-[var(--text-secondary)]">
-                    Izin daftar aplikasi terpasang hanya untuk memilih bank atau e-wallet yang
-                    dipantau. Kode OTP selalu ditolak.
+                    Hanya untuk memilih bank atau e-wallet yang dipantau. Kode OTP selalu diblokir
+                    di perangkat dan tidak pernah masuk antrean.
                   </p>
                 </article>
               </RevealBlock>
@@ -584,12 +566,12 @@ export function App() {
                   {
                     num: '1',
                     title: 'Unduh APK',
-                    desc: `Ambil ${RELEASE_CONFIG.apkFileName} (${RELEASE_CONFIG.sizeMb}).`,
+                    desc: `Ambil berkas pemasang Artha ${RELEASE_CONFIG.versionLabel} lewat tombol Unduh di halaman ini.`,
                   },
                   {
                     num: '2',
                     title: 'Izinkan pemasangan',
-                    desc: 'Buka berkas APK, lalu izinkan pemasangan dari sumber tersebut bila diminta Android.',
+                    desc: 'Buka berkas, lalu izinkan pemasangan dari sumber tersebut bila diminta Android.',
                   },
                   {
                     num: '3',
@@ -618,10 +600,10 @@ export function App() {
               >
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <div>
-                  <strong>Penting sebelum memperbarui ke {RELEASE_CONFIG.version}:</strong> Ekspor{' '}
-                  <strong>cadangan data lokal</strong> lewat menu Pengaturan. Jangan hapus aplikasi
-                  lama agar riwayat tetap utuh ({RELEASE_CONFIG.dbVersion} kompatibel dengan
-                  cadangan sebelumnya).
+                  <strong>Penting sebelum memperbarui ke {RELEASE_CONFIG.versionLabel}:</strong>{' '}
+                  Ekspor <strong>cadangan data lokal</strong> lewat menu Pengaturan. Jangan hapus
+                  aplikasi lama agar riwayat tetap utuh. Cadangan dari versi sebelumnya tetap bisa
+                  dipulihkan.
                 </div>
               </div>
             </div>
@@ -642,7 +624,7 @@ export function App() {
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 text-[15px] font-semibold text-[var(--bg-canvas)] no-underline whitespace-nowrap"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Unduh APK {RELEASE_CONFIG.displayVersion}</span>
+                  <span>Unduh APK {RELEASE_CONFIG.versionLabel}</span>
                 </a>
                 <a
                   href={RELEASE_CONFIG.releaseUrl}
@@ -659,72 +641,40 @@ export function App() {
         </section>
       </main>
 
-      {/* Footer tipis + Verifikasi SHA-256 */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-10">
-        <div className="container-artha flex flex-col gap-6">
-          <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--text-accent-teal)]">
-                  Verifikasi Integritas APK ({RELEASE_CONFIG.apkFileName})
-                </p>
-                <p className="mt-1 break-all font-mono text-[13px] leading-[20px] text-[var(--text-primary)]">
-                  SHA-256: <span data-testid="sha256-value">{RELEASE_CONFIG.sha256}</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopySha}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]"
-              >
-                {copyState === 'copied' ? (
-                  <>
-                    <Check className="h-4 w-4 text-[var(--text-accent-teal)]" aria-hidden="true" />
-                    <span>Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    <span>{copyState === 'failed' ? 'Gagal menyalin' : 'Salin SHA-256'}</span>
-                  </>
-                )}
-              </button>
-            </div>
+      {/* Footer ringkas */}
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-8">
+        <div className="container-artha flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="inline-flex items-center gap-2.5">
+            <img
+              src={logoSrc}
+              alt="Logo Artha"
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-md object-contain"
+            />
+            <span className="font-bold">Artha</span>
+            <span className="text-[14px] text-[var(--text-secondary)]">
+              &bull; Pencatat keuangan harian Android ({RELEASE_CONFIG.versionLabel})
+            </span>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="inline-flex items-center gap-2.5">
-              <img
-                src={logoSrc}
-                alt="Logo Artha"
-                width={28}
-                height={28}
-                className="h-7 w-7 rounded-md object-contain"
-              />
-              <span className="font-bold">Artha</span>
-              <span className="text-[14px] text-[var(--text-secondary)]">
-                - Pencatat keuangan harian Android ({RELEASE_CONFIG.version})
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 text-[14px] font-semibold">
-              <a
-                href={RELEASE_CONFIG.releasesPageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
-              >
-                GitHub Releases
-              </a>
-              <a
-                href={RELEASE_CONFIG.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
-              >
-                Catatan Rilis {RELEASE_CONFIG.displayVersion}
-              </a>
-            </div>
+          <div className="flex flex-wrap items-center gap-5 text-[14px] font-semibold">
+            <a
+              href={RELEASE_CONFIG.releaseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+            >
+              Catatan Rilis
+            </a>
+            <a
+              href={`${RELEASE_CONFIG.repoUrl}/releases`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+            >
+              GitHub Releases
+            </a>
           </div>
         </div>
       </footer>

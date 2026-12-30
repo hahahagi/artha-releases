@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { ThemeProvider } from '../context/ThemeContext';
 import { RELEASE_CONFIG } from '../data/releaseConfig';
@@ -14,18 +14,6 @@ function renderApp() {
 }
 
 describe('Artha v1.4.1 landing page', () => {
-  const originalClipboard = navigator.clipboard;
-  const originalExecCommand = document.execCommand;
-
-  afterEach(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: originalClipboard,
-    });
-    document.execCommand = originalExecCommand;
-    vi.restoreAllMocks();
-  });
-
   it('renders all 5 interactive stage tabs and updates simulator state', async () => {
     const user = userEvent.setup();
     renderApp();
@@ -65,22 +53,18 @@ describe('Artha v1.4.1 landing page', () => {
     expect(await within(stagePanel).findByText('Nonaktif')).toBeInTheDocument();
   });
 
-  it('displays actual SHA-256 and copies via fallback when Clipboard API is denied', async () => {
-    const user = userEvent.setup();
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: vi.fn().mockRejectedValue(new Error('Denied')),
-      },
-    });
-    document.execCommand = vi.fn().mockReturnValue(true);
-
+  it('keeps hero and footer free of technical metadata and exposes release links', () => {
     renderApp();
 
-    expect(screen.getByTestId('sha256-value')).toHaveTextContent(RELEASE_CONFIG.sha256);
+    expect(screen.getByText('Khusus Android • Gratis • Tanpa akun')).toBeInTheDocument();
+    expect(screen.queryByText(/DB v5/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SHA-256/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Verifikasi Integritas APK/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Salin SHA-256/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/100% Offline • Kode OTP Selalu Diblokir/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Salin SHA-256' }));
-    expect(await screen.findByText('Tersalin')).toBeInTheDocument();
-    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    const releaseNotesLinks = screen.getAllByRole('link', { name: /Catatan Rilis/i });
+    expect(releaseNotesLinks.length).toBeGreaterThan(0);
+    expect(releaseNotesLinks[0]).toHaveAttribute('href', RELEASE_CONFIG.releaseUrl);
   });
 });

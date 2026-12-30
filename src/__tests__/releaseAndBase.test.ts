@@ -9,13 +9,16 @@ describe('Vite base resolution and RELEASE_CONFIG', () => {
     expect(resolveViteBase(false)).toBe('/artha-releases/');
   });
 
-  it('contains a valid 64-character lowercase hex SHA-256 for v1.4.1+10', () => {
-    expect(RELEASE_CONFIG.version).toBe('v1.4.1+10');
-    expect(RELEASE_CONFIG.tagName).toBe('v1.4.1');
-    expect(RELEASE_CONFIG.sha256).toMatch(/^[a-f0-9]{64}$/);
-    expect(RELEASE_CONFIG.sha256).toBe(
-      '4c8a5ad3b57ade61139e226038c5c09d015da9ef16cc5f6a522470447847bdfa'
-    );
+  it('exposes only clean user-facing release config fields for v1.4.1', () => {
+    expect(Object.keys(RELEASE_CONFIG).sort()).toEqual([
+      'apkUrl',
+      'releaseUrl',
+      'repoUrl',
+      'versionLabel',
+    ]);
+    expect(RELEASE_CONFIG.versionLabel).toBe('v1.4.1');
     expect(RELEASE_CONFIG.apkUrl).toContain('v1.4.1');
+    expect(RELEASE_CONFIG.releaseUrl).toContain('releases/tag/v1.4.1');
+    expect(RELEASE_CONFIG.repoUrl).toBe('https://github.com/hahahagi/artha-releases');
   });
 });
