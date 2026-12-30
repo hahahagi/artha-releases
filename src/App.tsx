@@ -19,7 +19,7 @@ import { RevealBlock, SmoothTabPanel } from './components/motion';
 import { PhoneStage } from './components/PhoneStage';
 import { useTheme } from './context/ThemeContext';
 import { RELEASE_CONFIG } from './data/releaseConfig';
-import { getStageTintVar, STAGE_TABS } from './data/stageTabs';
+import { STAGE_TABS } from './data/stageTabs';
 import type { StageTabId } from './data/stageTabs';
 import {
   DEMO_NOTIFICATIONS,
@@ -203,11 +203,10 @@ export function App() {
       </header>
 
       <main>
-        {/* Bagian 1 & 2 terpadu: Hero + Panggung Interaktif 5 Tab (satu frame HP saja) */}
-        <section className="py-10 md:py-14" aria-labelledby="hero-title">
-          <div className="container-artha grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
-            {/* Hero Ringkas (Kolom 1, Baris 1) */}
-            <div className="order-1 lg:col-start-1 lg:row-start-1">
+        {/* Bagian 1: Hero ringkas rata tengah */}
+        <section className="pt-10 pb-8 md:pt-14 md:pb-10" aria-labelledby="hero-title">
+          <div className="container-artha">
+            <div className="mx-auto max-w-[700px] text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-primary)]">
                 <span>Artha {RELEASE_CONFIG.versionLabel}</span>
                 <span aria-hidden="true">&bull;</span>
@@ -216,17 +215,17 @@ export function App() {
 
               <h1
                 id="hero-title"
-                className="mt-4 max-w-[600px] text-[32px] font-bold leading-[40px] tracking-[-0.02em] sm:text-[42px] sm:leading-[50px] lg:text-[48px] lg:leading-[56px]"
+                className="mt-4 text-[32px] font-bold leading-[40px] tracking-[-0.02em] sm:text-[42px] sm:leading-[50px] lg:text-[48px] lg:leading-[56px]"
               >
                 Catat uang harian lebih tenang, langsung di HP.
               </h1>
 
-              <p className="mt-3 max-w-[520px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
+              <p className="mx-auto mt-3 max-w-[540px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
                 Arus kas, budget, dan dompet Android tanpa internet atau iklan. Semua catatan
                 tersimpan rapi di perangkatmu.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={RELEASE_CONFIG.apkUrl}
                   target="_blank"
@@ -240,7 +239,7 @@ export function App() {
                   href="#tampilan"
                   className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 text-[15px] font-semibold text-[var(--text-primary)] no-underline whitespace-nowrap transition-colors hover:bg-[var(--bg-subtle)]"
                 >
-                  Coba 5 Tab
+                  Lihat Tampilan
                 </a>
               </div>
 
@@ -248,202 +247,211 @@ export function App() {
                 Khusus Android &bull; Gratis &bull; Tanpa akun
               </p>
             </div>
+          </div>
+        </section>
 
-            {/* Panggung 5 Tab Terpadu (Kolom 1, Baris 2) */}
+        {/* Bagian 2: Panggung interaktif sejajar vertikal (1 PhoneStage saja) */}
+        <section className="pb-12 md:pb-16" aria-labelledby="stage-heading">
+          <div className="container-artha">
             <div
               id="tampilan"
-              className="order-2 scroll-mt-24 rounded-[28px] border border-[var(--border-subtle)] p-4 transition-colors duration-300 sm:p-6 lg:col-start-1 lg:row-start-2"
-              style={{ backgroundColor: getStageTintVar(currentTabMeta.tint) }}
+              className="scroll-mt-24 rounded-[32px] border border-[var(--border-subtle)] bg-[var(--stage-tint-teal)] p-5 sm:p-8 lg:p-10"
             >
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <h2
-                  id="stage-heading"
-                  className="text-[16px] font-bold leading-[22px] text-[var(--text-primary)]"
-                >
-                  Jelajahi 5 tab Artha
-                </h2>
-                <span className="shrink-0 text-[12px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
-                  {currentTabMeta.indexLabel}
-                </span>
-              </div>
-
-              {/* Strip pil 5 tab */}
-              <div
-                role="tablist"
-                aria-label="Lima tab interaktif Artha"
-                className="mb-4 flex max-w-full items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-              >
-                {STAGE_TABS.map((tab, index) => {
-                  const isSelected = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`stage-tab-${tab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      aria-controls="stage-active-panel"
-                      tabIndex={isSelected ? 0 : -1}
-                      onClick={() => setActiveTab(tab.id)}
-                      onKeyDown={(event) => handleTabKeyDown(event, index)}
-                      className={[
-                        'min-h-11 shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors',
-                        isSelected
-                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                      ].join(' ')}
+              <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+                {/* Kolom kiri: panel Jelajahi layar Artha */}
+                <div className="min-w-0">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <h2
+                      id="stage-heading"
+                      className="text-[20px] font-bold leading-[28px] text-[var(--text-primary)] sm:text-[24px] sm:leading-[32px]"
                     >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Panel fokus tab aktif + hasil simulasi sinkron */}
-              <div
-                id="stage-active-panel"
-                role="tabpanel"
-                aria-labelledby={`stage-tab-${currentTabMeta.id}`}
-              >
-                <SmoothTabPanel
-                  panelKey={currentTabMeta.id}
-                  className="rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-[20px] font-bold leading-[28px]">{currentTabMeta.title}</h3>
-                    {currentTabMeta.badge && (
-                      <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
-                        {currentTabMeta.badge}
-                      </span>
-                    )}
+                      Jelajahi layar Artha
+                    </h2>
+                    <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[12px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
+                      {currentTabMeta.indexLabel}
+                    </span>
                   </div>
 
-                  <p className="mt-1.5 text-[15px] leading-[23px] text-[var(--text-secondary)]">
-                    {currentTabMeta.description}
-                  </p>
-
-                  {activeTab !== 'notifikasi-hybrid' ? (
-                    <>
-                      <ul className="mt-4 space-y-2 pl-0 text-[14px] leading-[21px] text-[var(--text-primary)]">
-                        {currentTabMeta.highlights.map((point) => (
-                          <li key={point} className="flex items-start gap-2 list-none">
-                            <Check
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
-                              aria-hidden="true"
-                            />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('notifikasi-hybrid')}
-                        className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]"
-                      >
-                        <BellRing className="h-4 w-4" aria-hidden="true" />
-                        <span>Coba Simulator Notifikasi Hybrid</span>
-                      </button>
-                    </>
-                  ) : (
-                    <div className="mt-4 space-y-3" aria-live="polite">
-                      <button
-                        type="button"
-                        aria-pressed={filterPromo}
-                        onClick={() => setFilterPromo((prev) => !prev)}
-                        className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--text-secondary)]"
-                      >
-                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-                          Saring notifikasi promo
-                        </span>
-                        <span
+                  {/* 7 pil tab: strip horizontal di mobile, wrap rapi di desktop */}
+                  <div
+                    role="tablist"
+                    aria-label="Tujuh layar Artha"
+                    className="mb-5 flex max-w-full items-center gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0"
+                  >
+                    {STAGE_TABS.map((tab, index) => {
+                      const isSelected = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          id={`stage-tab-${tab.id}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          aria-controls="stage-active-panel"
+                          tabIndex={isSelected ? 0 : -1}
+                          onClick={() => setActiveTab(tab.id)}
+                          onKeyDown={(event) => handleTabKeyDown(event, index)}
                           className={[
-                            'rounded-full px-2.5 py-0.5 text-[12px] font-bold',
-                            filterPromo
-                              ? 'bg-[var(--teal-bg)] text-[#FAFCE8]'
-                              : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+                            'min-h-11 shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                            isSelected
+                              ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                           ].join(' ')}
                         >
-                          {filterPromo ? 'Aktif' : 'Nonaktif'}
-                        </span>
-                      </button>
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                      <div className="grid gap-2 sm:grid-cols-3">
-                        {DEMO_NOTIFICATIONS.map((sample) => {
-                          const sampleResult = evaluateDemoNotification(sample, { filterPromo });
-                          const isSelected = sample.id === selectedNotificationId;
-                          return (
-                            <button
-                              key={sample.id}
-                              type="button"
-                              aria-pressed={isSelected}
-                              onClick={() => setSelectedNotificationId(sample.id)}
-                              className={[
-                                'rounded-2xl border p-3 text-left transition-colors',
-                                isSelected
-                                  ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)]'
-                                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--text-secondary)]',
-                              ].join(' ')}
-                            >
-                              <p className="text-[12px] font-bold leading-snug text-[var(--text-primary)]">
-                                {sample.shortLabel}
-                              </p>
-                              <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">
-                                {sampleResult.badge}
-                              </p>
-                            </button>
-                          );
-                        })}
+                  {/* Ringkasan tab aktif + widget simulasi mini khusus Notifikasi */}
+                  <div
+                    id="stage-active-panel"
+                    role="tabpanel"
+                    aria-labelledby={`stage-tab-${currentTabMeta.id}`}
+                  >
+                    <SmoothTabPanel
+                      panelKey={currentTabMeta.id}
+                      className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-[20px] font-bold leading-[28px]">
+                          {currentTabMeta.title}
+                        </h3>
+                        {currentTabMeta.badge && (
+                          <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                            {currentTabMeta.badge}
+                          </span>
+                        )}
                       </div>
 
-                      <div className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                        {activeEvaluation.entersQueue ? (
-                          <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ShieldBan
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--expense-text)]"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                              {activeEvaluation.sample.title}
+                      <p className="mt-2 text-[15px] leading-[24px] text-[var(--text-secondary)]">
+                        {currentTabMeta.description}
+                      </p>
+
+                      {activeTab !== 'notifications' ? (
+                        <>
+                          <ul className="mt-4 space-y-2.5 pl-0 text-[14px] leading-[21px] text-[var(--text-primary)]">
+                            {currentTabMeta.highlights.map((point) => (
+                              <li key={point} className="flex items-start gap-2.5 list-none">
+                                <Check
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
+                                  aria-hidden="true"
+                                />
+                                <span>{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('notifications')}
+                            className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]"
+                          >
+                            <BellRing className="h-4 w-4" aria-hidden="true" />
+                            <span>Coba Simulasi Notifikasi</span>
+                          </button>
+                        </>
+                      ) : (
+                        <div className="mt-4 space-y-3" aria-live="polite">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={filterPromo}
+                            aria-label="Saring notifikasi promo"
+                            onClick={() => setFilterPromo((prev) => !prev)}
+                            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-left transition-colors hover:border-[var(--text-secondary)]"
+                          >
+                            <span className="text-[14px] font-semibold text-[var(--text-primary)]">
+                              Saring notifikasi promo
                             </span>
                             <span
                               className={[
-                                'rounded-full px-2 py-0.5 text-[11px] font-bold',
-                                verdictBadgeClass,
+                                'rounded-full px-3 py-1 text-[12px] font-bold',
+                                filterPromo
+                                  ? 'bg-[var(--teal-bg)] text-[#FAFCE8]'
+                                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
                               ].join(' ')}
                             >
-                              {activeEvaluation.badge}
+                              {filterPromo ? 'Aktif' : 'Nonaktif'}
                             </span>
-                          </div>
-                          <p className="mt-1 text-[13px] leading-[20px] text-[var(--text-secondary)]">
-                            {activeEvaluation.explanation}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </SmoothTabPanel>
-              </div>
-            </div>
+                          </button>
 
-            {/* Satu frame PhoneStage interaktif di kolom kanan */}
-            <div className="order-3 flex flex-col items-center lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <PhoneStage
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                filterPromo={filterPromo}
-                onFilterPromoChange={setFilterPromo}
-                selectedNotificationId={selectedNotificationId}
-                onSelectNotification={setSelectedNotificationId}
-                logoSrc={logoSrc}
-              />
+                          <div className="grid gap-2 sm:grid-cols-3">
+                            {DEMO_NOTIFICATIONS.map((sample) => {
+                              const sampleResult = evaluateDemoNotification(sample, {
+                                filterPromo,
+                              });
+                              const isSelected = sample.id === selectedNotificationId;
+                              return (
+                                <button
+                                  key={sample.id}
+                                  type="button"
+                                  aria-pressed={isSelected}
+                                  onClick={() => setSelectedNotificationId(sample.id)}
+                                  className={[
+                                    'rounded-2xl border p-3 text-left transition-colors',
+                                    isSelected
+                                      ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)]'
+                                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--text-secondary)]',
+                                  ].join(' ')}
+                                >
+                                  <p className="text-[12px] font-bold leading-snug text-[var(--text-primary)]">
+                                    {sample.label}
+                                  </p>
+                                  <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                                    {sampleResult.badge}
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div
+                            data-testid="notification-verdict"
+                            className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5"
+                          >
+                            {activeEvaluation.entersQueue ? (
+                              <CheckCircle2
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ShieldBan
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--expense-text)]"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[13px] font-bold text-[var(--text-primary)]">
+                                  {activeEvaluation.sample.title}
+                                </span>
+                                <span
+                                  className={[
+                                    'rounded-full px-2 py-0.5 text-[11px] font-bold',
+                                    verdictBadgeClass,
+                                  ].join(' ')}
+                                >
+                                  {activeEvaluation.badge}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[13px] leading-[20px] text-[var(--text-secondary)]">
+                                {activeEvaluation.explanation}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </SmoothTabPanel>
+                  </div>
+                </div>
+
+                {/* Kolom kanan: 1 bingkai HP sejajar vertikal */}
+                <div className="flex items-center justify-center">
+                  <PhoneStage activeTab={currentTabMeta} theme={theme} />
+                </div>
+              </div>
             </div>
           </div>
         </section>

@@ -1,18 +1,28 @@
+import type { ThemeMode } from '../context/ThemeContext';
+
 export type StageTabId =
   | 'dashboard'
-  | 'transaksi'
-  | 'budget-insight'
-  | 'notifikasi-hybrid'
-  | 'dompet-utang';
+  | 'transactions'
+  | 'budget'
+  | 'notifications'
+  | 'wallets'
+  | 'input'
+  | 'debts';
 
-export type StageTint = 'teal' | 'coral' | 'mustard';
+export type ScreenshotSlug =
+  | '01-dashboard'
+  | '02-transactions'
+  | '03-budget'
+  | '04-wallets'
+  | '05-input'
+  | '06-debts'
+  | '07-notifications';
 
 export interface StageTabMeta {
   readonly id: StageTabId;
+  readonly slug: ScreenshotSlug;
   readonly label: string;
-  readonly shortLabel: string;
   readonly indexLabel: string;
-  readonly tint: StageTint;
   readonly badge?: string;
   readonly title: string;
   readonly description: string;
@@ -22,90 +32,107 @@ export interface StageTabMeta {
 export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   {
     id: 'dashboard',
+    slug: '01-dashboard',
     label: 'Dashboard',
-    shortLabel: 'Dashboard',
-    indexLabel: 'Tab 01 / 05',
-    tint: 'teal',
+    indexLabel: '01 / 07',
     title: 'Saldo & Arus Hari Ini',
     description:
       'Saldo Siap Pakai dipisah dari Simpanan, lengkap dengan Total Aset dan tren belanja 6 bulan.',
     highlights: [
-      'Nominal Rupiah rapi dan sejajar agar cepat dibaca.',
-      'Ringkasan sisa budget bulan ini dalam satu baris.',
-      'Akses cepat ke transaksi terakhir dan notifikasi.',
+      'Nominal Rupiah sejajar agar cepat dibaca.',
+      'Ringkasan sisa budget bulan ini dalam satu layar.',
+      'Akses cepat ke catatan terakhir dan notifikasi.',
     ],
   },
   {
-    id: 'transaksi',
+    id: 'transactions',
+    slug: '02-transactions',
     label: 'Transaksi',
-    shortLabel: 'Transaksi',
-    indexLabel: 'Tab 02 / 05',
-    tint: 'coral',
+    indexLabel: '02 / 07',
     title: 'Riwayat Terurut per Hari',
     description:
-      'Catatan dikelompokkan per tanggal dengan filter dompet, pencarian cepat, dan admin transfer terpisah.',
+      'Catatan dikelompokkan per tanggal dengan filter dompet, pencarian cepat, dan pemisahan biaya admin.',
     highlights: [
-      'Header harian menampilkan arus bersih langsung.',
+      'Header harian langsung menampilkan arus bersih.',
       'Saring Masuk, Keluar, atau pilih satu dompet.',
-      'Badge Piutang dan pemisahan biaya admin.',
+      'Badge Piutang dan biaya admin transfer terpisah.',
     ],
   },
   {
-    id: 'budget-insight',
-    label: 'Budget & Insight',
-    shortLabel: 'Budget',
-    indexLabel: 'Tab 03 / 05',
-    tint: 'mustard',
+    id: 'budget',
+    slug: '03-budget',
+    label: 'Budget',
+    indexLabel: '03 / 07',
     badge: 'Utama v1.4.1',
-    title: 'Status Hemat, Mepet, Boros',
+    title: 'Batas Anggaran & Insight Bulanan',
     description:
-      'Pantau batas anggaran 80% dan laju belanja bulanan offline. BYOK AI tersedia opsional dengan API key sendiri.',
+      'Pantau batas anggaran 80% serta status Hemat, Mepet, atau Boros secara offline. BYOK AI opsional memakai API key sendiri.',
     highlights: [
-      'Progres tiap kategori dengan persentase bulat.',
-      'Kartu total terpakai dan sisa anggaran bulan ini.',
-      'Beralih ke tab Ringkasan untuk insight & BYOK AI.',
+      'Angka terpakai tiap kategori tampil jelas.',
+      'Status bulanan membantu mengerem belanja lebih dini.',
+      'BYOK AI nonaktif secara bawaan sampai diaktifkan.',
     ],
   },
   {
-    id: 'notifikasi-hybrid',
-    label: 'Notifikasi Hybrid',
-    shortLabel: 'Hybrid',
-    indexLabel: 'Tab 04 / 05',
-    tint: 'teal',
+    id: 'notifications',
+    slug: '07-notifications',
+    label: 'Notifikasi',
+    indexLabel: '04 / 07',
     badge: 'Baru v1.4.1',
-    title: 'Filter Notifikasi Lokal',
+    title: 'Deteksi Notifikasi Hybrid',
     description:
-      'Gabungan preset bank dan pilihan aplikasi sendiri. Uji aturan saring promo dan blokir OTP di bawah.',
+      'Gabungan preset bank dan pilihan aplikasi sendiri. Uji langsung cara Artha menyaring promo dan menolak OTP di bawah.',
     highlights: [
       'Kode OTP selalu ditolak mutlak di perangkat.',
       'Saklar saring promo bisa diubah kapan saja.',
-      'Bank Ganesha Rp 42.000 masuk antrean tinjau.',
+      'Transaksi bank masuk antrean tinjau sebelum tercatat.',
     ],
   },
   {
-    id: 'dompet-utang',
-    label: 'Dompet & Utang',
-    shortLabel: 'Dompet',
-    indexLabel: 'Tab 05 / 05',
-    tint: 'mustard',
-    title: 'Dompet, Simpanan & Cicilan',
+    id: 'wallets',
+    slug: '04-wallets',
+    label: 'Dompet',
+    indexLabel: '05 / 07',
+    title: 'Dompet Likuid & Simpanan',
     description:
-      'Kelola tunai, rekening, e-wallet, serta utang dan piutang aktif di satu tempat lengkap dengan cadangan lokal.',
+      'Kelola uang tunai, rekening, dan e-wallet di satu daftar tanpa mencampur dana operasional dengan tabungan.',
     highlights: [
-      'Tukar tab Dompet dan Utang langsung di layar.',
-      'Pisahkan uang operasional dan tabungan Simpanan.',
-      'Ekspor laporan PDF, XLSX, dan CSV kapan saja.',
+      'Pisahkan saldo harian dan kantong Simpanan.',
+      'Total aset diperbarui otomatis saat mencatat.',
+      'Tersedia ekspor laporan PDF, XLSX, dan CSV.',
+    ],
+  },
+  {
+    id: 'input',
+    slug: '05-input',
+    label: 'Catat',
+    indexLabel: '06 / 07',
+    title: 'Form Catat Cepat & Bersih',
+    description:
+      'Catat pemasukan, pengeluaran, atau pindah saldo antar dompet dalam beberapa ketukan dengan tombol besar yang nyaman.',
+    highlights: [
+      'Nominal, kategori, dompet, dan tanggal tertata rapi.',
+      'Dukung pindah saldo beserta biaya admin terpisah.',
+      'Langsung tersimpan di perangkat tanpa internet.',
+    ],
+  },
+  {
+    id: 'debts',
+    slug: '06-debts',
+    label: 'Utang',
+    indexLabel: '07 / 07',
+    title: 'Catatan Utang & Piutang',
+    description:
+      'Pantau siapa yang belum melunasi atau cicilan yang jatuh tempo agar tidak ada tagihan kecil yang terlewat.',
+    highlights: [
+      'Pisahkan utang pribadi dan piutang teman.',
+      'Tanda lunas dan sisa tagihan terlihat sekilas.',
+      'Tetap aman dalam cadangan data lokal.',
     ],
   },
 ];
 
-export function getStageTintVar(tint: StageTint): string {
-  switch (tint) {
-    case 'coral':
-      return 'var(--stage-tint-coral)';
-    case 'mustard':
-      return 'var(--stage-tint-mustard)';
-    default:
-      return 'var(--stage-tint-teal)';
-  }
+export function getScreenshotUrl(slug: ScreenshotSlug, theme: ThemeMode): string {
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  return `${baseUrl}screenshots/${slug}-${theme}.jpg`;
 }
