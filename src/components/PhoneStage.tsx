@@ -1428,7 +1428,7 @@ export function PhoneStage({
       <div className="relative flex flex-1 flex-col overflow-hidden bg-[var(--bg-canvas)]">
         {/* Dimmed Dashboard Peek Behind Sheet */}
         <div
-          className="px-3.5 pb-2 pt-2 opacity-35"
+          className="absolute inset-x-0 top-0 px-3.5 pb-2 pt-1.5 opacity-35"
           aria-hidden="true"
         >
           <div className="flex items-center justify-between">
@@ -1453,133 +1453,139 @@ export function PhoneStage({
         <div className="absolute inset-0 bg-black/28" aria-hidden="true" />
 
         {/* Bottom Sheet */}
-        <div className="scrollbar-hidden relative z-10 mt-auto flex max-h-[87%] flex-col overflow-y-auto rounded-t-[24px] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 pb-4 pt-2">
-          <span
-            className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[var(--text-secondary)]/45"
-            aria-hidden="true"
-          />
+        <div className="relative z-10 mt-auto flex max-h-[92%] flex-col overflow-hidden rounded-t-[24px] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 pb-3.5 pt-2">
+          <div className="shrink-0">
+            <span
+              className="mx-auto mb-2 block h-1 w-9 rounded-full bg-[var(--text-secondary)]/45"
+              aria-hidden="true"
+            />
 
-          <div className="flex items-center justify-between">
-            <h4 className="text-[14px] font-extrabold text-[var(--text-primary)]">
-              Catat Transaksi
-            </h4>
-            <button
-              type="button"
-              onClick={() => handleSelectTab('dashboard')}
-              aria-label="Tutup form catat"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Segmented Mode */}
-          <div className="mt-2.5 grid grid-cols-3 rounded-full bg-[var(--bg-subtle)] p-0.5">
-            {(
-              [
-                { id: 'expense', label: 'Pengeluaran' },
-                { id: 'income', label: 'Pemasukan' },
-                { id: 'transfer', label: 'Transfer' },
-              ] as const
-            ).map((opt) => (
+            <div className="flex items-center justify-between">
+              <h4 className="text-[14px] font-extrabold text-[var(--text-primary)]">
+                Catat Transaksi
+              </h4>
               <button
-                key={opt.id}
                 type="button"
-                aria-pressed={inputMode === opt.id}
-                onClick={() => {
-                  setInputMode(opt.id);
-                  setInputSavedNote(null);
-                }}
-                className={[
-                  'rounded-full py-1.5 text-[9.5px] font-bold transition-colors',
-                  inputMode === opt.id
-                    ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
-                    : 'text-[var(--text-secondary)]',
-                ].join(' ')}
+                onClick={() => handleSelectTab('dashboard')}
+                aria-label="Tutup form catat"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                {opt.label}
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            ))}
+            </div>
           </div>
 
-          {/* Nominal */}
-          <div className="mt-3 flex items-baseline gap-1.5 rounded-[16px] border border-[var(--text-primary)]/45 bg-[var(--bg-surface)] px-3 py-2.5">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Rp</span>
-            <span className="text-[22px] font-extrabold tracking-tight text-[var(--text-primary)] tabular-nums-artha">
-              {inputMode === 'income' ? '250.000' : inputMode === 'transfer' ? '100.000' : '45.000'}
-            </span>
-          </div>
-
-          {/* Dompet */}
-          <p className="mt-2.5 text-[9.5px] font-semibold text-[var(--text-secondary)]">Dompet</p>
-          <div className="scrollbar-hidden mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {INPUT_WALLETS.map((wallet) => (
-              <button
-                key={wallet.id}
-                type="button"
-                aria-pressed={selectedInputWallet === wallet.id}
-                onClick={() => setSelectedInputWallet(wallet.id)}
-                className={[
-                  'shrink-0 rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-colors',
-                  selectedInputWallet === wallet.id
-                    ? 'bg-[var(--mustard-bg)] text-[#181E1B]'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
-                ].join(' ')}
-              >
-                {wallet.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Kategori */}
-          <p className="mt-2.5 text-[9.5px] font-semibold text-[var(--text-secondary)]">Kategori</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {INPUT_CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              const activeTone =
-                inputMode === 'income'
-                  ? 'bg-[var(--teal-bg)] text-[#FAFCE8]'
-                  : 'bg-[var(--coral-bg)] text-[#181E1B]';
-              return (
+          <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hidden">
+            {/* Segmented Mode */}
+            <div className="mt-2.5 grid grid-cols-3 rounded-full bg-[var(--bg-subtle)] p-0.5">
+              {(
+                [
+                  { id: 'expense', label: 'Pengeluaran' },
+                  { id: 'income', label: 'Pemasukan' },
+                  { id: 'transfer', label: 'Transfer' },
+                ] as const
+              ).map((opt) => (
                 <button
-                  key={category}
+                  key={opt.id}
                   type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedCategory(category)}
+                  aria-pressed={inputMode === opt.id}
+                  onClick={() => {
+                    setInputMode(opt.id);
+                    setInputSavedNote(null);
+                  }}
                   className={[
-                    'rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-colors',
-                    active
-                      ? activeTone
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+                    'rounded-full py-1.5 text-[9.5px] font-bold transition-colors',
+                    inputMode === opt.id
+                      ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--text-secondary)]',
                   ].join(' ')}
                 >
-                  {category}
+                  {opt.label}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          {/* Date + Note */}
-          <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-            <span className="inline-flex items-center gap-1 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[9.5px] font-semibold text-[var(--text-primary)]">
-              <Calendar className="h-3 w-3 text-[var(--text-secondary)]" aria-hidden="true" />
-              <span>30 Des</span>
-            </span>
-            <span className="flex items-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[9.5px] text-[var(--text-secondary)]">
-              Catatan (opsional)
-            </span>
+            {/* Nominal */}
+            <div className="mt-3 flex items-baseline gap-1.5 rounded-[16px] border border-[var(--text-primary)]/45 bg-[var(--bg-surface)] px-3 py-2.5">
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Rp</span>
+              <span className="text-[22px] font-extrabold tracking-tight text-[var(--text-primary)] tabular-nums-artha">
+                {inputMode === 'income' ? '250.000' : inputMode === 'transfer' ? '100.000' : '45.000'}
+              </span>
+            </div>
+
+            {/* Dompet */}
+            <div className="mt-2.5 shrink-0">
+              <p className="text-[9.5px] font-semibold text-[var(--text-secondary)]">Dompet</p>
+              <div className="mt-1.5 flex shrink-0 items-center gap-2 overflow-x-auto py-0.5 scrollbar-hidden">
+                {INPUT_WALLETS.map((wallet) => (
+                  <button
+                    key={wallet.id}
+                    type="button"
+                    aria-pressed={selectedInputWallet === wallet.id}
+                    onClick={() => setSelectedInputWallet(wallet.id)}
+                    className={[
+                      'shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-colors',
+                      selectedInputWallet === wallet.id
+                        ? 'bg-[var(--mustard-bg)] text-[#181E1B]'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+                    ].join(' ')}
+                  >
+                    {wallet.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Kategori */}
+            <p className="mt-2.5 text-[9.5px] font-semibold text-[var(--text-secondary)]">Kategori</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {INPUT_CATEGORIES.map((category) => {
+                const active = selectedCategory === category;
+                const activeTone =
+                  inputMode === 'income'
+                    ? 'bg-[var(--teal-bg)] text-[#FAFCE8]'
+                    : 'bg-[var(--coral-bg)] text-[#181E1B]';
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedCategory(category)}
+                    className={[
+                      'rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-colors',
+                      active
+                        ? activeTone
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+                    ].join(' ')}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Date + Note */}
+            <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+              <span className="inline-flex items-center gap-1 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[9.5px] font-semibold text-[var(--text-primary)]">
+                <Calendar className="h-3 w-3 text-[var(--text-secondary)]" aria-hidden="true" />
+                <span>30 Des</span>
+              </span>
+              <span className="flex items-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-[9.5px] text-[var(--text-secondary)]">
+                Catatan (opsional)
+              </span>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={() => setInputSavedNote(`${modeLabel} tersimpan di simulasi.`)}
-            className="mt-3 w-full rounded-full bg-[var(--text-primary)] py-2.5 text-[11px] font-bold text-[var(--bg-canvas)] transition-opacity hover:opacity-90"
+            className="mt-3 w-full shrink-0 rounded-full bg-[var(--text-primary)] py-2.5 text-[11px] font-bold text-[var(--bg-canvas)] transition-opacity hover:opacity-90"
           >
             {modeLabel}
           </button>
 
           {inputSavedNote && (
-            <p className="mt-2 flex items-center justify-center gap-1 text-[9.5px] font-semibold text-[var(--text-accent-teal)]">
+            <p className="mt-2 flex shrink-0 items-center justify-center gap-1 text-[9.5px] font-semibold text-[var(--text-accent-teal)]">
               <Check className="h-3 w-3" aria-hidden="true" />
               <span>{inputSavedNote}</span>
             </p>

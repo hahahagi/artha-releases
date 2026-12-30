@@ -122,4 +122,47 @@ describe('PhoneStage interactive React simulator', () => {
     expect(screen.queryByText('Insight Bulanan Offline')).not.toBeInTheDocument();
     expect(screen.queryByText('Asisten AI (BYOK)')).not.toBeInTheDocument();
   });
+
+  it('keeps Catat form header, submit button, and wallet pills non-shrinking across modes', async () => {
+    const user = userEvent.setup();
+    const inputTab = STAGE_TABS.find((t) => t.id === 'input')!;
+
+    render(<PhoneStage activeTab={inputTab} theme="light" />);
+
+    const headerWrapper = screen.getByText('Catat Transaksi').closest('div')?.parentElement;
+    expect(headerWrapper).toHaveClass('shrink-0');
+
+    const walletLabel = screen.getByText('Dompet');
+    const walletSection = walletLabel.parentElement!;
+    expect(walletSection).toHaveClass('shrink-0');
+
+    const scrollBody = walletSection.parentElement!;
+    expect(scrollBody).toHaveClass('flex-1', 'min-h-0', 'overflow-y-auto', 'scrollbar-hidden');
+
+    const walletRow = walletSection.querySelector('div');
+    expect(walletRow).toHaveClass(
+      'flex',
+      'shrink-0',
+      'items-center',
+      'gap-2',
+      'overflow-x-auto',
+      'py-0.5',
+      'scrollbar-hidden'
+    );
+
+    const modes = [
+      { tab: 'Pengeluaran', submit: 'Simpan Pengeluaran' },
+      { tab: 'Pemasukan', submit: 'Simpan Pemasukan' },
+      { tab: 'Transfer', submit: 'Simpan Transfer' },
+    ];
+
+    for (const mode of modes) {
+      await user.click(screen.getByRole('button', { name: mode.tab }));
+      expect(screen.getByRole('button', { name: mode.submit })).toHaveClass('shrink-0');
+
+      for (const pill of within(walletRow!).getAllByRole('button')) {
+        expect(pill).toHaveClass('shrink-0', 'whitespace-nowrap');
+      }
+    }
+  });
 });
