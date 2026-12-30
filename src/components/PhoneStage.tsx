@@ -219,6 +219,98 @@ const DUMMY_BUDGETS = [
   },
 ];
 
+const BUDGET_DISTRIBUTION_TOTAL = 'Rp 1.450.000';
+const BUDGET_DISTRIBUTION_SHORT = 'Rp 1,45 jt';
+
+const DUMMY_EXPENSE_DISTRIBUTION: ReadonlyArray<{
+  readonly id: string;
+  readonly label: string;
+  readonly percent: number;
+  readonly amount: string;
+  readonly color: string;
+  readonly showSliceLabel: boolean;
+}> = [
+  {
+    id: 'dist-food',
+    label: 'Makan & Minum',
+    percent: 38,
+    amount: 'Rp 551.000',
+    color: '#EC6280',
+    showSliceLabel: true,
+  },
+  {
+    id: 'dist-bills',
+    label: 'Tagihan',
+    percent: 22,
+    amount: 'Rp 319.000',
+    color: '#8F5700',
+    showSliceLabel: true,
+  },
+  {
+    id: 'dist-transport',
+    label: 'Transportasi & Parkir',
+    percent: 14,
+    amount: 'Rp 203.000',
+    color: '#6D7165',
+    showSliceLabel: true,
+  },
+  {
+    id: 'dist-data',
+    label: 'Kuota Internet',
+    percent: 12,
+    amount: 'Rp 174.000',
+    color: '#2B6284',
+    showSliceLabel: true,
+  },
+  {
+    id: 'dist-fun',
+    label: 'Hiburan',
+    percent: 8,
+    amount: 'Rp 116.000',
+    color: '#C43252',
+    showSliceLabel: false,
+  },
+  {
+    id: 'dist-other',
+    label: 'Lainnya',
+    percent: 6,
+    amount: 'Rp 87.000',
+    color: '#2E7467',
+    showSliceLabel: false,
+  },
+];
+
+function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: cx + radius * Math.cos(rad),
+    y: cy + radius * Math.sin(rad),
+  };
+}
+
+function describeDonutSlice(
+  cx: number,
+  cy: number,
+  outerRadius: number,
+  innerRadius: number,
+  startDeg: number,
+  endDeg: number
+) {
+  const outerStart = polarToCartesian(cx, cy, outerRadius, startDeg);
+  const outerEnd = polarToCartesian(cx, cy, outerRadius, endDeg);
+  const innerEnd = polarToCartesian(cx, cy, innerRadius, endDeg);
+  const innerStart = polarToCartesian(cx, cy, innerRadius, startDeg);
+  const largeArcFlag = endDeg - startDeg > 180 ? 1 : 0;
+
+  return [
+    `M ${outerStart.x.toFixed(2)} ${outerStart.y.toFixed(2)}`,
+    `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${outerEnd.x.toFixed(2)} ${outerEnd.y.toFixed(2)}`,
+    `L ${innerEnd.x.toFixed(2)} ${innerEnd.y.toFixed(2)}`,
+    `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${innerStart.x.toFixed(2)} ${innerStart.y.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+}
+
 const DUMMY_WALLETS = [
   {
     id: 'w-cash',
@@ -909,154 +1001,227 @@ export function PhoneStage({
     </div>
   );
 
-  const renderBudgetContent = () => (
-    <div className="scrollbar-hidden flex-1 overflow-y-auto bg-[var(--budget-canvas)] px-3.5 pb-14 pt-1 text-[#FAFCE8]">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-1.5">
-        <span className="text-[8.5px] font-bold tracking-[0.08em] text-[#FAFCE8]/85">
-          ARTHA • ANGGARAN
-        </span>
-        <div className="flex items-center gap-1">
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--budget-pill-track)] px-2 py-0.5 text-[9px] font-semibold text-[#FAFCE8]">
-            <ChevronLeft className="h-2.5 w-2.5" aria-hidden="true" />
-            <span>Des 2026</span>
-            <ChevronRight className="h-2.5 w-2.5" aria-hidden="true" />
-          </span>
-          <span className="rounded-full bg-[var(--budget-pill-track)] px-2 py-0.5 text-[9px] font-bold text-[#FAFCE8]">
-            + Budget
-          </span>
-        </div>
-      </div>
+  const renderBudgetContent = () => {
+    let cumulativeAngle = -2;
+    const donutSlices = DUMMY_EXPENSE_DISTRIBUTION.map((item) => {
+      const startDeg = cumulativeAngle;
+      const sweepDeg = (item.percent / 100) * 360;
+      const endDeg = startDeg + sweepDeg;
+      cumulativeAngle = endDeg;
 
-      <h4 className="mt-1.5 text-[18px] font-extrabold leading-tight text-[#FAFCE8]">
-        Budget Bulanan
-      </h4>
+      const midAngle = startDeg + sweepDeg / 2;
+      const labelPos = polarToCartesian(100, 100, 69, midAngle);
 
-      {/* Segmented switch */}
-      <div className="mt-2.5 grid grid-cols-2 rounded-full bg-[var(--budget-pill-track)] p-0.5">
-        <button
-          type="button"
-          onClick={() => setBudgetSubTab('month')}
-          aria-pressed={budgetSubTab === 'month'}
-          className={[
-            'rounded-full py-1.5 text-[10px] font-bold transition-colors',
-            budgetSubTab === 'month' ? 'bg-[#FAFCE8] text-[#181E1B]' : 'text-[#FAFCE8]/80',
-          ].join(' ')}
-        >
-          Bulan Ini
-        </button>
-        <button
-          type="button"
-          onClick={() => setBudgetSubTab('summary')}
-          aria-pressed={budgetSubTab === 'summary'}
-          className={[
-            'rounded-full py-1.5 text-[10px] font-bold transition-colors',
-            budgetSubTab === 'summary' ? 'bg-[#FAFCE8] text-[#181E1B]' : 'text-[#FAFCE8]/80',
-          ].join(' ')}
-        >
-          Ringkasan
-        </button>
-      </div>
+      return {
+        ...item,
+        path: describeDonutSlice(100, 100, 88, 50, startDeg, endDeg),
+        labelPos,
+      };
+    });
 
-      {budgetSubTab === 'month' ? (
-        <div className="mt-3 space-y-2.5">
-          {DUMMY_BUDGETS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.id}
-                className="rounded-[18px] border border-[var(--border-subtle)]/20 bg-[var(--bg-surface)] p-3 text-[var(--text-primary)]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconChipStyle(item.tone)}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <p className="truncate text-[11px] font-bold">{item.label}</p>
-                      <p className="text-[9.5px] text-[var(--text-secondary)] tabular-nums-artha">
-                        {item.used}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-[9.5px] font-extrabold tabular-nums-artha ${item.badgeClass}`}
-                  >
-                    {item.percent}%
-                  </span>
-                </div>
+    const isSummary = budgetSubTab === 'summary';
 
-                <div className="budget-track-stripe mt-2.5 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${item.percent}%`, backgroundColor: item.barColor }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Total Terpakai Coral Card */}
-          <div className="flex items-center justify-between gap-2 rounded-[18px] bg-[var(--coral-bg)] p-3 text-[#181E1B]">
-            <div className="min-w-0">
-              <p className="text-[9.5px] font-bold">Total Terpakai:</p>
-              <p className="mt-0.5 text-[12px] font-extrabold tabular-nums-artha">
-                Rp 1.340.000 / Rp 1.800.000
-              </p>
-              <p className="mt-0.5 text-[9.5px] font-medium">
-                Masih sisa Rp 460.000 dari total Budget.
-              </p>
-            </div>
-            <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-[#181E1B] px-3 text-[11px] font-extrabold text-[#FAFCE8] tabular-nums-artha">
-              74%
+    return (
+      <div
+        className={[
+          'flex min-h-0 flex-1 flex-col bg-[var(--budget-canvas)] px-3.5 pt-1 text-[#FAFCE8]',
+          isSummary ? 'overflow-hidden' : 'scrollbar-hidden overflow-y-auto pb-14',
+        ].join(' ')}
+      >
+        <div className="shrink-0">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[8.5px] font-bold tracking-[0.08em] text-[#FAFCE8]/85">
+              ARTHA • ANGGARAN
             </span>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-3 space-y-2.5">
-          <div className="rounded-[18px] bg-[var(--bg-surface)] p-3.5 text-[var(--text-primary)]">
-            <p className="text-[10.5px] font-bold">Insight Bulanan Offline</p>
-            <div className="mt-2 flex items-center gap-1.5">
-              {INSIGHT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={insightMood === opt.id}
-                  onClick={() => setInsightMood(opt.id)}
-                  className={[
-                    'rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-colors',
-                    insightMood === opt.id
-                      ? opt.badgeClass
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
-                  ].join(' ')}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2.5 text-[11px] leading-[17px] text-[var(--text-secondary)]">
-              {activeInsight.detail}
-            </p>
-            <div className="mt-2.5 flex items-center justify-between rounded-xl bg-[var(--bg-subtle)] px-3 py-2 text-[10px]">
-              <span className="font-semibold text-[var(--text-secondary)]">Laju harian</span>
-              <span className="font-bold text-[var(--text-primary)] tabular-nums-artha">
-                {activeInsight.pace}
+            <div className="flex items-center gap-1">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--budget-pill-track)] px-2 py-0.5 text-[9px] font-semibold text-[#FAFCE8]">
+                <ChevronLeft className="h-2.5 w-2.5" aria-hidden="true" />
+                <span>Des 2026</span>
+                <ChevronRight className="h-2.5 w-2.5" aria-hidden="true" />
+              </span>
+              <span className="rounded-full bg-[var(--budget-pill-track)] px-2 py-0.5 text-[9px] font-bold text-[#FAFCE8]">
+                + Budget
               </span>
             </div>
           </div>
 
-          <div className="rounded-[18px] bg-[var(--budget-pill-track)] p-3 text-[#FAFCE8]">
-            <p className="text-[10px] font-bold">Asisten AI (BYOK)</p>
-            <p className="mt-1 text-[9.5px] leading-[15px] text-[#FAFCE8]/85">
-              Nonaktif secara bawaan. Pakai API key sendiri hanya bila ingin ringkasan tambahan.
-            </p>
+          <h4 className="mt-1.5 text-[18px] font-extrabold leading-tight text-[#FAFCE8]">
+            Budget Bulanan
+          </h4>
+
+          {/* Segmented switch */}
+          <div className="mt-2.5 grid grid-cols-2 rounded-full bg-[var(--budget-pill-track)] p-0.5">
+            <button
+              type="button"
+              onClick={() => setBudgetSubTab('month')}
+              aria-pressed={budgetSubTab === 'month'}
+              className={[
+                'rounded-full py-1.5 text-[10px] font-bold transition-colors',
+                budgetSubTab === 'month' ? 'bg-[#FAFCE8] text-[#181E1B]' : 'text-[#FAFCE8]/80',
+              ].join(' ')}
+            >
+              Bulan Ini
+            </button>
+            <button
+              type="button"
+              onClick={() => setBudgetSubTab('summary')}
+              aria-pressed={budgetSubTab === 'summary'}
+              className={[
+                'rounded-full py-1.5 text-[10px] font-bold transition-colors',
+                budgetSubTab === 'summary' ? 'bg-[#FAFCE8] text-[#181E1B]' : 'text-[#FAFCE8]/80',
+              ].join(' ')}
+            >
+              Ringkasan
+            </button>
           </div>
         </div>
-      )}
-    </div>
-  );
+
+        {budgetSubTab === 'month' ? (
+          <div className="mt-3 space-y-2.5">
+            {DUMMY_BUDGETS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-[18px] border border-[var(--border-subtle)]/20 bg-[var(--bg-surface)] p-3 text-[var(--text-primary)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconChipStyle(item.tone)}`}
+                      >
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <p className="truncate text-[11px] font-bold">{item.label}</p>
+                        <p className="text-[9.5px] text-[var(--text-secondary)] tabular-nums-artha">
+                          {item.used}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-[9.5px] font-extrabold tabular-nums-artha ${item.badgeClass}`}
+                    >
+                      {item.percent}%
+                    </span>
+                  </div>
+
+                  <div className="budget-track-stripe mt-2.5 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${item.percent}%`, backgroundColor: item.barColor }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Total Terpakai Coral Card */}
+            <div className="flex items-center justify-between gap-2 rounded-[18px] bg-[var(--coral-bg)] p-3 text-[#181E1B]">
+              <div className="min-w-0">
+                <p className="text-[9.5px] font-bold">Total Terpakai:</p>
+                <p className="mt-0.5 text-[12px] font-extrabold tabular-nums-artha">
+                  Rp 1.340.000 / Rp 1.800.000
+                </p>
+                <p className="mt-0.5 text-[9.5px] font-medium">
+                  Masih sisa Rp 460.000 dari total Budget.
+                </p>
+              </div>
+              <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-[#181E1B] px-3 text-[11px] font-extrabold text-[#FAFCE8] tabular-nums-artha">
+                74%
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[28px] bg-[var(--bg-surface)] text-[var(--text-primary)]">
+            <div className="scrollbar-hidden flex-1 overflow-y-auto px-4 pb-16 pt-4">
+              <h5 className="text-[14px] font-extrabold leading-tight text-[var(--text-primary)]">
+                Distribusi Pengeluaran
+              </h5>
+              <p className="mt-0.5 text-[10.5px] text-[var(--text-secondary)] tabular-nums-artha">
+                Total {BUDGET_DISTRIBUTION_TOTAL} di Desember 2026
+              </p>
+
+              {/* Donut Chart */}
+              <div className="relative mx-auto mt-3 h-[184px] w-[184px]">
+                <svg
+                  viewBox="0 0 200 200"
+                  className="block h-full w-full"
+                  role="img"
+                  aria-label="Grafik distribusi pengeluaran Desember 2026"
+                >
+                  {donutSlices.map((slice) => (
+                    <g key={slice.id}>
+                      <path
+                        d={slice.path}
+                        fill={slice.color}
+                        stroke="var(--bg-surface)"
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                      />
+                      {slice.showSliceLabel && (
+                        <text
+                          x={slice.labelPos.x}
+                          y={slice.labelPos.y}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fill="#FFFFFF"
+                          fontSize="11.5"
+                          fontWeight="700"
+                          className="tabular-nums-artha"
+                        >
+                          {slice.percent}%
+                        </text>
+                      )}
+                    </g>
+                  ))}
+                </svg>
+
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-[9.5px] font-medium text-[var(--text-secondary)]">
+                    Total Keluar
+                  </span>
+                  <span className="mt-0.5 text-[14px] font-extrabold leading-tight tracking-[-0.01em] text-[var(--text-primary)] tabular-nums-artha">
+                    {BUDGET_DISTRIBUTION_SHORT}
+                  </span>
+                </div>
+              </div>
+
+              {/* Category Breakdown */}
+              <ul className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+                {DUMMY_EXPENSE_DISTRIBUTION.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 py-2.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-[11px] font-semibold text-[var(--text-primary)]">
+                        {item.label}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 tabular-nums-artha">
+                      <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                        {item.percent}%
+                      </span>
+                      <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                        {item.amount}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderWalletsHeader = (mode: 'wallets' | 'debts') => (
     <>

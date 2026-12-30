@@ -91,4 +91,35 @@ describe('PhoneStage interactive React simulator', () => {
     await user.click(screen.getByTestId('phone-promo-switch'));
     expect(within(verdict).getByText('Masuk antrean')).toBeInTheDocument();
   });
+
+  it('renders Budget Ringkasan donut chart and category breakdown', async () => {
+    const user = userEvent.setup();
+    const budgetTab = STAGE_TABS.find((t) => t.id === 'budget')!;
+
+    render(<PhoneStage activeTab={budgetTab} theme="light" />);
+
+    await user.click(screen.getByRole('button', { name: 'Ringkasan' }));
+
+    expect(screen.getByText('Distribusi Pengeluaran')).toBeInTheDocument();
+    expect(screen.getByText('Total Rp 1.450.000 di Desember 2026')).toBeInTheDocument();
+    expect(screen.getByText('Total Keluar')).toBeInTheDocument();
+    expect(screen.getByText('Rp 1,45 jt')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Grafik distribusi pengeluaran Desember 2026' })
+    ).toBeInTheDocument();
+
+    for (const label of [
+      'Makan & Minum',
+      'Tagihan',
+      'Transportasi & Parkir',
+      'Kuota Internet',
+      'Hiburan',
+      'Lainnya',
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+
+    expect(screen.queryByText('Insight Bulanan Offline')).not.toBeInTheDocument();
+    expect(screen.queryByText('Asisten AI (BYOK)')).not.toBeInTheDocument();
+  });
 });
