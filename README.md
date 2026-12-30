@@ -9,17 +9,17 @@ Artha adalah aplikasi pencatat arus kas dan budgeting harian untuk Android. Apli
 
 ## Unduh APK
 
-Unduh **Artha v1.4.0+9 (DB v5)** (`artha-android-v1.4.0+9.apk`) langsung dari [Unduhan Langsung v1.4.0](https://github.com/hahahagi/artha-releases/releases/download/v1.4.0/artha-android-v1.4.0+9.apk) atau lihat seluruh rilis di halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+Unduh **Artha v1.4.1+10 (DB v5)** (`artha-android-v1.4.1+10.apk`) langsung dari [Unduhan Langsung v1.4.1](https://github.com/hahahagi/artha-releases/releases/download/v1.4.1/artha-android-v1.4.1+10.apk) atau lihat seluruh rilis di halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 
 Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau login.
 
-## Pembaruan Utama v1.4.0+9 (DB v5)
+## Pembaruan Utama v1.4.1+10 (DB v5)
 
-- **Insight Keuangan Offline:** Pantau status keuangan bulanan (`Hemat`, `Mepet`, `Boros`, `Belum Ada Catatan`), perbandingan bulan lalu (MoM), rata-rata pengeluaran harian (burn rate), dan top 3 kategori, serta cetak otomatis blok insight dan catatan AI ke laporan PDF dan Excel (.xlsx).
-- **Asisten AI Agentic (BYOK, Opsional):** Mendukung Google Gemini dan OpenAI-compatible dengan penyimpanan API key terenkripsi lewat Android Keystore. Bisa baca data keuangan otomatis dan menjalankan aksi di 5 domain (Transaksi, Budget, Dompet, Utang/Piutang, Transaksi Rutin) lewat kartu konfirmasi 1 ketuk.
-- **Animasi Mikro & Bahasa Lebih Natural:** Tambahan animasi ringan pada angka saldo, kartu insight, dan chat AI, serta gaya bahasa aplikasi yang lebih santai dan mudah dibaca.
-- **Notifikasi Lebih Ramah (termasuk patch v1.3.1+8):** Ringkasan notifikasi transaksi lebih jelas dengan tombol aksi cepat `Tinjau` dan `Abaikan`.
-- **Migrasi DB v5 & Backup JSON v5:** Migrasi otomatis tanpa menghapus data lama dari DB v4. Backup JSON v5 kompatibel memulihkan file backup v2, v3, dan v4, serta tidak pernah menyertakan API key maupun konfigurasi AI pribadi kamu.
+- **Deteksi Notifikasi Hybrid:** Selain preset bank dan e-wallet bawaan, sekarang kamu bisa memilih aplikasi custom yang ingin dipantau lengkap dengan generic parser untuk membaca notifikasi transaksi secara fleksibel.
+- **Filter OTP Mutlak & Toggle Saring Promo:** Notifikasi OTP otomatis diblokir agar tidak masuk ke kotak masuk transaksi, dan kamu bisa mengaktifkan atau menonaktifkan penyaringan notifikasi promo sesuai kebutuhan.
+- **Perapian Bahasa Layar Lama:** Penyesuaian gaya bahasa pada berbagai layar lama supaya lebih santai, konsisten, dan enak dibaca di seluruh aplikasi.
+- **Stabilitas Build & DB Tetap v5:** Penyesuaian konfigurasi Gradle heap `-Xmx2G` untuk perangkat pengembangan RAM 8 GB, sementara skema database tetap di **DB v5** sehingga upgrade dari `v1.4.0+9` berjalan mulus tanpa migrasi ulang.
+- **Fitur v1.4.0+9 Tetap Hadir:** Insight Keuangan Offline (status bulanan, MoM, burn rate, top 3 kategori, cetak ke PDF/Excel) serta Asisten AI Agentic opsional (BYOK) tetap tersedia dengan backup JSON v5 yang kompatibel memulihkan backup v2, v3, dan v4 tanpa menyertakan API key maupun konfigurasi AI pribadi kamu.
 
 ## Tampilan Aplikasi
 
@@ -56,10 +56,10 @@ Gratis untuk Android dan bisa langsung dipakai tanpa perlu membuat akun atau log
 
 ## Cara Instalasi & Update
 
-1. Unduh file `artha-android-v1.4.0+9.apk` dari [tautan rilis v1.4.0](https://github.com/hahahagi/artha-releases/releases/download/v1.4.0/artha-android-v1.4.0+9.apk) atau halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
+1. Unduh file `artha-android-v1.4.1+10.apk` dari [tautan rilis v1.4.1](https://github.com/hahahagi/artha-releases/releases/download/v1.4.1/artha-android-v1.4.1+10.apk) atau halaman [GitHub Releases Artha](https://github.com/hahahagi/artha-releases/releases/latest).
 2. Buka file `.apk` yang sudah terunduh di perangkat Android kamu untuk memulai pemasangan.
 3. Bila diminta, aktifkan izin instalasi aplikasi dari sumber tidak dikenal pada browser atau pengelola file yang kamu pakai, lalu lanjutkan hingga selesai.
-4. Untuk memperbarui dari versi sebelumnya (seperti `v1.3.0+7` atau `v1.3.1+8`), pasang file `.apk` terbaru langsung menimpa aplikasi yang sudah terpasang.
+4. Untuk memperbarui dari `v1.4.0+9` (atau versi sebelumnya seperti `v1.3.0+7` dan `v1.3.1+8`), pasang file `.apk` terbaru langsung menimpa aplikasi yang sudah terpasang.
 
 > [!WARNING]
-> **Selalu ekspor Backup JSON** dari menu Pengaturan sebelum menginstal **v1.4.0+9 (DB v5)** atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan kamu tetap aman. Berkas Backup JSON v2, v3, dan v4 lama tetap kompatibel untuk di-restore di v1.4.0+9, sedangkan API key dan konfigurasi AI pribadi tidak pernah disertakan dalam file backup.
+> **Selalu ekspor Backup JSON** dari menu Pengaturan sebelum menginstal **v1.4.1+10 (DB v5)** atau mengganti HP. Saat melakukan update, **jangan menghapus (uninstall)** aplikasi lama terlebih dahulu agar seluruh catatan kamu tetap aman. Karena database tetap menggunakan **DB v5**, update dari `v1.4.0+9` tidak mengubah struktur data, dan berkas Backup JSON v2, v3, serta v4 lama tetap kompatibel untuk di-restore di v1.4.1+10. API key dan konfigurasi AI pribadi tidak pernah disertakan dalam file backup.
