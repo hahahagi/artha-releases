@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+html[data-theme="light"] {
+  --bg-canvas: #FAFCE8;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F4DC;
+  --text-primary: #181E1B;
+  --text-secondary: #4C5751;
+  --text-accent-teal: #286155;
+  --border-subtle: #E2E6CC;
+
+  --stage-tint-teal: #EAF3EE;
+  --stage-tint-coral: #FCECEF;
+  --stage-tint-mustard: #FCF4DF;
+
+  --coral-bg: #EC6280;
+  --coral-ink: #181E1B;
+  --teal-bg: #34796B;
+  --teal-ink: #FAFCE8;
+  --mustard-bg: #F0AE31;
+  --mustard-ink: #181E1B;
+
+  --warning-bg: #FDF3DA;
+  --warning-border: #F0AE31;
+  --phone-bezel: #181E1B;
+}
+
+html[data-theme="dark"] {
+  --bg-canvas: #141917;
+  --bg-surface: #1E2522;
+  --bg-subtle: #252E2A;
+  --text-primary: #FAFCE8;
+  --text-secondary: #B7C2BC;
+  --text-accent-teal: #6DC4AE;
+  --border-subtle: #2F3A35;
+
+  --stage-tint-teal: #1C2924;
+  --stage-tint-coral: #2B1D21;
+  --stage-tint-mustard: #292318;
+
+  --coral-bg: #D95B76;
+  --coral-ink: #181E1B;
+  --teal-bg: #2E6E61;
+  --teal-ink: #FAFCE8;
+  --mustard-bg: #DDA02B;
+  --mustard-ink: #181E1B;
+
+  --warning-bg: #2E2718;
+  --warning-border: #DDA02B;
+  --phone-bezel: #101412;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 26px;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--text-accent-teal);
+    outline-offset: 2px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums-artha {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.container-artha {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 640px) {
+  .container-artha {
+    padding-inline: 24px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
