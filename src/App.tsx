@@ -5,10 +5,12 @@ import {
   Archive,
   BellRing,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
   Moon,
+  ShieldBan,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -21,36 +23,40 @@ import { useTheme } from './context/ThemeContext';
 import { RELEASE_CONFIG } from './data/releaseConfig';
 import { getStageTintVar, STAGE_TABS } from './data/stageTabs';
 import type { StageTabId } from './data/stageTabs';
+import {
+  DEMO_NOTIFICATIONS,
+  evaluateDemoNotification,
+} from './domain/notificationDemoEvaluator';
 import type { DemoNotificationId } from './domain/notificationDemoEvaluator';
 import { copyWithFallback } from './utils/copyText';
 
 const FEATURES = [
   {
     id: 'hybrid',
-    tag: '01 • Deteksi Lokal',
+    tag: '01 • Lokal',
     title: 'Deteksi Notifikasi Hybrid',
     description:
-      'Gunakan preset bank dan dompet digital bawaan atau pilih aplikasi sendiri yang ingin dipantau. Pesan promo bisa kamu saring, dan kode OTP selalu diblokir mutlak di perangkat.',
+      'Preset bank dan pilihan aplikasi sendiri. Promo bisa disaring, kode OTP selalu diblokir di perangkat.',
     bg: 'var(--coral-bg)',
     ink: 'var(--coral-ink)',
     icon: BellRing,
   },
   {
     id: 'insight',
-    tag: '02 • Insight Cerdas',
-    title: 'Status Hemat, Mepet, Boros + BYOK AI',
+    tag: '02 • Insight',
+    title: 'Hemat, Mepet, Boros + BYOK AI',
     description:
-      'Pahami kondisi keuangan bulanan lewat ringkasan offline lengkap dengan laju belanja harian. Jika butuh teman diskusi anggaran, aktifkan BYOK AI dengan API key sendiri secara opsional.',
+      'Ringkasan bulanan offline dengan laju belanja harian. BYOK AI opsional memakai API key sendiri.',
     bg: 'var(--teal-bg)',
     ink: 'var(--teal-ink)',
     icon: Sparkles,
   },
   {
     id: 'cashflow',
-    tag: '03 • Arus Kas Penuh',
+    tag: '03 • Arus Kas',
     title: 'Cashflow Lengkap Offline',
     description:
-      'Pisahkan dompet siap pakai dari dompet tabungan, pantau batas budget 80%, catat utang dan piutang, simpan cadangan data lokal, serta ekspor laporan ke PDF, XLSX, atau CSV.',
+      'Dompet likuid dan Simpanan, budget 80%, utang/piutang, cadangan lokal, dan ekspor PDF, XLSX, CSV.',
     bg: 'var(--mustard-bg)',
     ink: 'var(--mustard-ink)',
     icon: Wallet,
@@ -66,6 +72,9 @@ export function App() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const currentTabMeta = STAGE_TABS.find((tab) => tab.id === activeTab) ?? STAGE_TABS[0];
+  const activeSample =
+    DEMO_NOTIFICATIONS.find((item) => item.id === selectedNotificationId) ?? DEMO_NOTIFICATIONS[0];
+  const activeEvaluation = evaluateDemoNotification(activeSample, { filterPromo });
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -88,6 +97,13 @@ export function App() {
     setCopyState(result.ok ? 'copied' : 'failed');
     window.setTimeout(() => setCopyState('idle'), 2600);
   };
+
+  const verdictBadgeClass =
+    activeEvaluation.status === 'blocked_otp'
+      ? 'bg-[var(--coral-bg)] text-[#181E1B]'
+      : activeEvaluation.status === 'filtered_promo'
+        ? 'bg-[var(--mustard-bg)] text-[#181E1B]'
+        : 'bg-[var(--teal-bg)] text-[#FAFCE8]';
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -197,10 +213,11 @@ export function App() {
       </header>
 
       <main>
-        {/* Bagian 1: Hero */}
-        <section className="py-12 md:py-16" aria-labelledby="hero-title">
-          <div className="container-artha grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
+        {/* Bagian 1 & 2 terpadu: Hero + Panggung Interaktif 5 Tab (satu frame HP saja) */}
+        <section className="py-10 md:py-14" aria-labelledby="hero-title">
+          <div className="container-artha grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
+            {/* Hero Ringkas (Kolom 1, Baris 1) */}
+            <div className="order-1 lg:col-start-1 lg:row-start-1">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-primary)]">
                 <span>Artha {RELEASE_CONFIG.displayVersion}</span>
                 <span aria-hidden="true">&bull;</span>
@@ -209,18 +226,17 @@ export function App() {
 
               <h1
                 id="hero-title"
-                className="mt-4 text-[32px] font-bold leading-[40px] tracking-[-0.02em] sm:text-[42px] sm:leading-[50px] lg:text-[48px] lg:leading-[56px]"
+                className="mt-4 max-w-[600px] text-[32px] font-bold leading-[40px] tracking-[-0.02em] sm:text-[42px] sm:leading-[50px] lg:text-[48px] lg:leading-[56px]"
               >
-                Catat uang harianmu lebih tenang, langsung di HP sendiri.
+                Catat uang harian lebih tenang, langsung di HP.
               </h1>
 
-              <p className="mt-4 max-w-[540px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Aplikasi pencatat arus kas dan anggaran untuk Android yang tetap cepat tanpa internet.
-                Kini hadir dengan deteksi notifikasi hybrid, ringkasan status Hemat, Mepet, dan Boros,
-                serta cadangan data lokal tanpa akun dan tanpa iklan.
+              <p className="mt-3 max-w-[540px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
+                Pencatat arus kas Android tanpa internet, akun, dan iklan. Dilengkapi notifikasi
+                hybrid, insight bulanan, dan cadangan data lokal.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={RELEASE_CONFIG.apkUrl}
                   target="_blank"
@@ -234,17 +250,202 @@ export function App() {
                   href="#tampilan"
                   className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 text-[15px] font-semibold text-[var(--text-primary)] no-underline whitespace-nowrap transition-colors hover:bg-[var(--bg-subtle)]"
                 >
-                  Lihat Tampilan
+                  Coba 5 Tab
                 </a>
               </div>
 
-              <p className="mt-3.5 text-[14px] leading-[21px] text-[var(--text-secondary)] tabular-nums-artha">
+              <p className="mt-3 text-[13px] leading-[20px] text-[var(--text-secondary)] tabular-nums-artha">
                 Android &bull; {RELEASE_CONFIG.apkFileName} ({RELEASE_CONFIG.sizeMb} &bull;{' '}
                 {RELEASE_CONFIG.dbVersion})
               </p>
             </div>
 
-            <div className="relative flex flex-col items-center">
+            {/* Panggung 5 Tab Terpadu (Kolom 1, Baris 2) */}
+            <div
+              id="tampilan"
+              className="order-2 scroll-mt-24 rounded-[28px] border border-[var(--border-subtle)] p-4 transition-colors duration-300 sm:p-6 lg:col-start-1 lg:row-start-2"
+              style={{ backgroundColor: getStageTintVar(currentTabMeta.tint) }}
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2
+                  id="stage-heading"
+                  className="text-[16px] font-bold leading-[22px] text-[var(--text-primary)]"
+                >
+                  Jelajahi 5 tab Artha
+                </h2>
+                <span className="shrink-0 text-[12px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
+                  {currentTabMeta.indexLabel}
+                </span>
+              </div>
+
+              {/* Strip pil 5 tab */}
+              <div
+                role="tablist"
+                aria-label="Lima tab interaktif Artha"
+                className="mb-4 flex max-w-full items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+              >
+                {STAGE_TABS.map((tab, index) => {
+                  const isSelected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      id={`stage-tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-controls="stage-active-panel"
+                      tabIndex={isSelected ? 0 : -1}
+                      onClick={() => setActiveTab(tab.id)}
+                      onKeyDown={(event) => handleTabKeyDown(event, index)}
+                      className={[
+                        'min-h-11 shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors',
+                        isSelected
+                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                      ].join(' ')}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Panel fokus tab aktif + hasil simulasi sinkron */}
+              <div
+                id="stage-active-panel"
+                role="tabpanel"
+                aria-labelledby={`stage-tab-${currentTabMeta.id}`}
+              >
+                <SmoothTabPanel
+                  panelKey={currentTabMeta.id}
+                  className="rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[20px] font-bold leading-[28px]">{currentTabMeta.title}</h3>
+                    {currentTabMeta.badge && (
+                      <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                        {currentTabMeta.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-1.5 text-[15px] leading-[23px] text-[var(--text-secondary)]">
+                    {currentTabMeta.description}
+                  </p>
+
+                  {activeTab !== 'notifikasi-hybrid' ? (
+                    <>
+                      <ul className="mt-4 space-y-2 pl-0 text-[14px] leading-[21px] text-[var(--text-primary)]">
+                        {currentTabMeta.highlights.map((point) => (
+                          <li key={point} className="flex items-start gap-2 list-none">
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('notifikasi-hybrid')}
+                        className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]"
+                      >
+                        <BellRing className="h-4 w-4" aria-hidden="true" />
+                        <span>Coba Simulator Notifikasi Hybrid</span>
+                      </button>
+                    </>
+                  ) : (
+                    <div className="mt-4 space-y-3" aria-live="polite">
+                      <button
+                        type="button"
+                        aria-pressed={filterPromo}
+                        onClick={() => setFilterPromo((prev) => !prev)}
+                        className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--text-secondary)]"
+                      >
+                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                          Saring notifikasi promo
+                        </span>
+                        <span
+                          className={[
+                            'rounded-full px-2.5 py-0.5 text-[12px] font-bold',
+                            filterPromo
+                              ? 'bg-[var(--teal-bg)] text-[#FAFCE8]'
+                              : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+                          ].join(' ')}
+                        >
+                          {filterPromo ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </button>
+
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        {DEMO_NOTIFICATIONS.map((sample) => {
+                          const sampleResult = evaluateDemoNotification(sample, { filterPromo });
+                          const isSelected = sample.id === selectedNotificationId;
+                          return (
+                            <button
+                              key={sample.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => setSelectedNotificationId(sample.id)}
+                              className={[
+                                'rounded-2xl border p-3 text-left transition-colors',
+                                isSelected
+                                  ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)]'
+                                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--text-secondary)]',
+                              ].join(' ')}
+                            >
+                              <p className="text-[12px] font-bold leading-snug text-[var(--text-primary)]">
+                                {sample.shortLabel}
+                              </p>
+                              <p className="mt-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                                {sampleResult.badge}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                        {activeEvaluation.entersQueue ? (
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ShieldBan
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--expense-text)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[13px] font-bold text-[var(--text-primary)]">
+                              {activeEvaluation.sample.title}
+                            </span>
+                            <span
+                              className={[
+                                'rounded-full px-2 py-0.5 text-[11px] font-bold',
+                                verdictBadgeClass,
+                              ].join(' ')}
+                            >
+                              {activeEvaluation.badge}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[13px] leading-[20px] text-[var(--text-secondary)]">
+                            {activeEvaluation.explanation}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </SmoothTabPanel>
+              </div>
+            </div>
+
+            {/* Satu frame PhoneStage interaktif di kolom kanan */}
+            <div className="order-3 flex flex-col items-center lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <PhoneStage
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
@@ -252,9 +453,9 @@ export function App() {
                 onFilterPromoChange={setFilterPromo}
                 selectedNotificationId={selectedNotificationId}
                 onSelectNotification={setSelectedNotificationId}
-                compact
+                logoSrc={logoSrc}
               />
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--text-primary)]">
+              <div className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-[12px] font-semibold text-[var(--text-primary)]">
                 <ShieldCheck
                   className="h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
                   aria-hidden="true"
@@ -265,153 +466,18 @@ export function App() {
           </div>
         </section>
 
-        {/* Bagian 2: Panggung Interaktif 5 Tab */}
-        <section id="tampilan" className="py-14 md:py-16" aria-labelledby="stage-heading">
-          <div className="container-artha">
-            <RevealBlock className="mb-7 max-w-[660px]">
-              <h2
-                id="stage-heading"
-                className="text-[24px] font-bold leading-[32px] tracking-[-0.015em] sm:text-[32px] sm:leading-[40px]"
-              >
-                Coba langsung 5 tab utama sebelum memasang
-              </h2>
-              <p className="mt-2.5 text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Pilih tab di bawah untuk menjelajahi alur harian Artha, termasuk simulasi filter
-                notifikasi hybrid yang tersinkron langsung dengan pratinjau di atas.
-              </p>
-            </RevealBlock>
-
-            <RevealBlock>
-              <div
-                className="rounded-[28px] border border-[var(--border-subtle)] p-5 transition-colors duration-300 sm:rounded-[32px] sm:p-7"
-                style={{ backgroundColor: getStageTintVar(currentTabMeta.tint) }}
-              >
-                {/* Strip pil 5 tab */}
-                <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div
-                    role="tablist"
-                    aria-label="Lima tab interaktif Artha"
-                    className="flex max-w-full items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-                  >
-                    {STAGE_TABS.map((tab, index) => {
-                      const isSelected = activeTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          id={`stage-tab-${tab.id}`}
-                          type="button"
-                          role="tab"
-                          aria-selected={isSelected}
-                          aria-controls="stage-active-panel"
-                          tabIndex={isSelected ? 0 : -1}
-                          onClick={() => setActiveTab(tab.id)}
-                          onKeyDown={(event) => handleTabKeyDown(event, index)}
-                          className={[
-                            'min-h-11 shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors',
-                            isSelected
-                              ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                          ].join(' ')}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <span className="shrink-0 text-[13px] font-semibold text-[var(--text-accent-teal)] tabular-nums-artha">
-                    {currentTabMeta.indexLabel}
-                  </span>
-                </div>
-
-                {/* Isi panggung */}
-                <div
-                  id="stage-active-panel"
-                  role="tabpanel"
-                  aria-labelledby={`stage-tab-${currentTabMeta.id}`}
-                  className="grid items-center gap-8 lg:grid-cols-[340px_1fr]"
-                >
-                  <PhoneStage
-                    activeTab={activeTab}
-                    onTabChange={setActiveTab}
-                    filterPromo={filterPromo}
-                    onFilterPromoChange={setFilterPromo}
-                    selectedNotificationId={selectedNotificationId}
-                    onSelectNotification={setSelectedNotificationId}
-                  />
-
-                  <SmoothTabPanel
-                    panelKey={currentTabMeta.id}
-                    className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-7"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
-                        {currentTabMeta.indexLabel}
-                      </span>
-                      {currentTabMeta.badge && (
-                        <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-primary)]">
-                          {currentTabMeta.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-3 text-[22px] font-bold leading-[30px] sm:text-[24px] sm:leading-[32px]">
-                      {currentTabMeta.title}
-                    </h3>
-
-                    <p className="mt-3 text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                      {currentTabMeta.description}
-                    </p>
-
-                    <ul className="mt-5 space-y-2.5 pl-0 text-[15px] leading-[24px] text-[var(--text-primary)]">
-                      {currentTabMeta.highlights.map((point) => (
-                        <li key={point} className="flex items-start gap-2.5 list-none">
-                          <Check
-                            className="mt-1 h-4 w-4 shrink-0 text-[var(--text-accent-teal)]"
-                            aria-hidden="true"
-                          />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {activeTab !== 'notifikasi-hybrid' ? (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('notifikasi-hybrid')}
-                        className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]"
-                      >
-                        <BellRing className="h-4 w-4" aria-hidden="true" />
-                        <span>Coba Simulator Notifikasi Hybrid</span>
-                      </button>
-                    ) : (
-                      <p className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-[14px] leading-[22px] text-[var(--text-secondary)]">
-                        Tip: coba ubah saklar saring notifikasi promo lalu ketuk{' '}
-                        <strong className="text-[var(--text-primary)]">Promo Cashback</strong> dan{' '}
-                        <strong className="text-[var(--text-primary)]">Kode OTP</strong> untuk
-                        melihat bagaimana Artha menyaring pesan secara lokal.
-                      </p>
-                    )}
-                  </SmoothTabPanel>
-                </div>
-              </div>
-            </RevealBlock>
-          </div>
-        </section>
-
         {/* Bagian 3: Tiga Kartu Fitur v1.4.1+10 */}
         <section id="keunggulan" className="py-14 md:py-16" aria-labelledby="features-heading">
           <div className="container-artha">
-            <RevealBlock className="mb-7 max-w-[660px]">
+            <RevealBlock className="mb-7 max-w-[620px]">
               <h2
                 id="features-heading"
                 className="text-[24px] font-bold leading-[32px] tracking-[-0.015em] sm:text-[32px] sm:leading-[40px]"
               >
                 Tiga keunggulan utama di {RELEASE_CONFIG.version}
               </h2>
-              <p className="mt-2.5 text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Dirancang agar pencatatan harian terasa ringan, jujur saat anggaran mepet, dan tetap
-                aman di genggamanmu.
+              <p className="mt-2 text-[16px] leading-[26px] text-[var(--text-secondary)]">
+                Ringan dipakai harian, jujur saat anggaran mepet, aman di HP sendiri.
               </p>
             </RevealBlock>
 
@@ -431,7 +497,7 @@ export function App() {
                         <Icon className="h-5 w-5 shrink-0 opacity-90" aria-hidden="true" />
                       </div>
                       <h3 className="mt-1 text-[20px] font-bold leading-[28px]">{feature.title}</h3>
-                      <p className="text-[16px] leading-[26px] opacity-95">{feature.description}</p>
+                      <p className="text-[15px] leading-[24px] opacity-95">{feature.description}</p>
                     </article>
                   </RevealBlock>
                 );
@@ -443,16 +509,15 @@ export function App() {
         {/* Bagian 4: Privasi, Cara Pasang & Peringatan */}
         <section id="privasi" className="py-14 md:py-16" aria-labelledby="privacy-heading">
           <div className="container-artha">
-            <RevealBlock className="mb-7 max-w-[660px]">
+            <RevealBlock className="mb-7 max-w-[620px]">
               <h2
                 id="privacy-heading"
                 className="text-[24px] font-bold leading-[32px] tracking-[-0.015em] sm:text-[32px] sm:leading-[40px]"
               >
-                Data keuanganmu tetap milikmu sendiri
+                Data keuanganmu tetap milikmu
               </h2>
-              <p className="mt-2.5 text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Seluruh catatan disimpan lokal tanpa pelacakan latar belakang. Berikut penjelasan
-                jujur tentang izin yang dipakai Artha.
+              <p className="mt-2 text-[16px] leading-[26px] text-[var(--text-secondary)]">
+                Semua catatan tersimpan lokal tanpa pelacakan latar belakang.
               </p>
             </RevealBlock>
 
@@ -462,13 +527,12 @@ export function App() {
                   <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--stage-tint-teal)] text-[var(--text-accent-teal)]">
                     <Smartphone className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-[20px] font-semibold leading-[28px]">
-                    Izin Notifikasi &amp; Daftar Aplikasi
+                  <h3 className="text-[19px] font-semibold leading-[26px]">
+                    Izin Notifikasi &amp; Aplikasi
                   </h3>
                   <p className="mt-2 text-[15px] leading-[24px] text-[var(--text-secondary)]">
-                    Akses notifikasi dan izin daftar aplikasi terpasang hanya dipakai agar kamu bisa
-                    memilih aplikasi bank atau e-wallet yang ingin dipantau secara lokal. Kode OTP
-                    selalu ditolak otomatis.
+                    Izin daftar aplikasi terpasang hanya untuk memilih bank atau e-wallet yang
+                    dipantau. Kode OTP selalu ditolak.
                   </p>
                 </article>
               </RevealBlock>
@@ -478,13 +542,12 @@ export function App() {
                   <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--stage-tint-teal)] text-[var(--text-accent-teal)]">
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-[20px] font-semibold leading-[28px]">
+                  <h3 className="text-[19px] font-semibold leading-[26px]">
                     BYOK AI Sepenuhnya Opsional
                   </h3>
                   <p className="mt-2 text-[15px] leading-[24px] text-[var(--text-secondary)]">
-                    Fitur asisten AI nonaktif secara bawaan. Jika kamu mengaktifkannya memakai API
-                    key sendiri, hanya ringkasan yang kamu minta yang dikirim. API key tidak pernah
-                    disertakan dalam cadangan data lokal.
+                    Nonaktif secara bawaan. API key sendiri hanya dipakai saat diminta dan tidak
+                    disimpan dalam cadangan data lokal.
                   </p>
                 </article>
               </RevealBlock>
@@ -494,12 +557,12 @@ export function App() {
                   <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--stage-tint-teal)] text-[var(--text-accent-teal)]">
                     <Archive className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="text-[20px] font-semibold leading-[28px]">
-                    Tanpa Akun &amp; Cadangan Mandiri
+                  <h3 className="text-[19px] font-semibold leading-[26px]">
+                    Tanpa Akun &amp; Cadangan Lokal
                   </h3>
                   <p className="mt-2 text-[15px] leading-[24px] text-[var(--text-secondary)]">
-                    Pakai langsung tanpa daftar email atau nomor telepon, bebas iklan, dan bisa
-                    mengekspor cadangan data lokal atau laporan PDF, XLSX, dan CSV kapan saja.
+                    Tanpa email, nomor HP, atau iklan. Ekspor cadangan lokal maupun laporan PDF,
+                    XLSX, dan CSV kapan saja.
                   </p>
                 </article>
               </RevealBlock>
@@ -507,12 +570,12 @@ export function App() {
 
             {/* Cara pasang 3 langkah */}
             <div className="mt-14">
-              <RevealBlock className="mb-6 max-w-[640px]">
+              <RevealBlock className="mb-6 max-w-[620px]">
                 <h2 className="text-[24px] font-bold leading-[32px] tracking-[-0.015em] sm:text-[32px] sm:leading-[40px]">
-                  Cara pasang APK dalam 3 langkah
+                  Pasang APK dalam 3 langkah
                 </h2>
                 <p className="mt-2 text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                  Unduh langsung dari rilis resmi GitHub tanpa perantara.
+                  Unduh langsung dari GitHub Releases resmi tanpa perantara.
                 </p>
               </RevealBlock>
 
@@ -520,18 +583,18 @@ export function App() {
                 {[
                   {
                     num: '1',
-                    title: 'Unduh berkas APK',
-                    desc: `Ketuk tombol Unduh APK untuk mengambil ${RELEASE_CONFIG.apkFileName} (${RELEASE_CONFIG.sizeMb}).`,
+                    title: 'Unduh APK',
+                    desc: `Ambil ${RELEASE_CONFIG.apkFileName} (${RELEASE_CONFIG.sizeMb}).`,
                   },
                   {
                     num: '2',
-                    title: 'Izinkan pemasangan sumber',
-                    desc: 'Buka berkas yang selesai diunduh, lalu aktifkan izin pemasangan dari sumber tersebut bila diminta Android.',
+                    title: 'Izinkan pemasangan',
+                    desc: 'Buka berkas APK, lalu izinkan pemasangan dari sumber tersebut bila diminta Android.',
                   },
                   {
                     num: '3',
-                    title: 'Pasang menimpa versi lama',
-                    desc: 'Jika sudah memakai Artha sebelumnya, cukup pasang menimpa tanpa menghapus aplikasi lama agar catatan tetap aman.',
+                    title: 'Timpa versi lama',
+                    desc: 'Pasang menimpa versi sebelumnya tanpa menghapus agar catatan tetap aman.',
                   },
                 ].map((step) => (
                   <div
@@ -541,7 +604,7 @@ export function App() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[14px] font-bold text-[var(--text-accent-teal)] tabular-nums-artha">
                       {step.num}
                     </span>
-                    <h3 className="mt-3 text-[20px] font-semibold leading-[28px]">{step.title}</h3>
+                    <h3 className="mt-3 text-[19px] font-semibold leading-[26px]">{step.title}</h3>
                     <p className="mt-1.5 text-[15px] leading-[24px] text-[var(--text-secondary)]">
                       {step.desc}
                     </p>
@@ -555,12 +618,10 @@ export function App() {
               >
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <div>
-                  <strong>Penting sebelum memperbarui ke {RELEASE_CONFIG.version}:</strong> Selalu
-                  ekspor <strong>cadangan data lokal</strong> lewat menu Pengaturan sebelum
-                  memasang pembaruan atau berganti HP. Jangan menghapus aplikasi lama terlebih
-                  dahulu agar seluruh riwayat transaksi dan dompet tetap utuh. Skema{' '}
-                  {RELEASE_CONFIG.dbVersion} mendukung pemulihan cadangan versi sebelumnya secara
-                  penuh.
+                  <strong>Penting sebelum memperbarui ke {RELEASE_CONFIG.version}:</strong> Ekspor{' '}
+                  <strong>cadangan data lokal</strong> lewat menu Pengaturan. Jangan hapus aplikasi
+                  lama agar riwayat tetap utuh ({RELEASE_CONFIG.dbVersion} kompatibel dengan
+                  cadangan sebelumnya).
                 </div>
               </div>
             </div>
@@ -568,11 +629,10 @@ export function App() {
             {/* CTA akhir */}
             <RevealBlock className="mt-12 rounded-[32px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-6 py-10 text-center sm:px-10">
               <h2 className="text-[24px] font-bold leading-[32px] sm:text-[32px] sm:leading-[40px]">
-                Mulai catat keuangan harianmu hari ini
+                Mulai catat keuangan harianmu
               </h2>
-              <p className="mx-auto mt-3 max-w-[540px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
-                Gratis, ringan di Android, nyaman di mode Warm Retro maupun Pine Night, dan tetap
-                jalan penuh tanpa koneksi internet.
+              <p className="mx-auto mt-2.5 max-w-[480px] text-[16px] leading-[26px] text-[var(--text-secondary)]">
+                Gratis, offline penuh, nyaman di mode Warm Retro maupun Pine Night.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a

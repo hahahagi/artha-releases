@@ -43,14 +43,18 @@ describe('Artha v1.4.1 landing page', () => {
     }
 
     await user.click(screen.getByRole('tab', { name: 'Notifikasi Hybrid' }));
+    expect(screen.queryByTestId('hero-phone-stage')).not.toBeInTheDocument();
     const stagePhone = screen.getByTestId('stage-phone-stage');
+    const stagePanel = screen.getByRole('tabpanel');
 
     // Bank Ganesha defaults to queued
     expect(within(stagePhone).getByText('Masuk antrean')).toBeInTheDocument();
+    expect(await within(stagePanel).findByText('Transaksi Bank Ganesha')).toBeInTheDocument();
 
     // OTP is always blocked
     await user.click(within(stagePhone).getByRole('button', { name: /Kode OTP/i }));
     expect(within(stagePhone).getByText('Ditolak mutlak')).toBeInTheDocument();
+    expect(await within(stagePanel).findByText('Kode OTP Masuk')).toBeInTheDocument();
 
     // Promo follows toggle switch
     await user.click(within(stagePhone).getByRole('button', { name: /Promo Cashback/i }));
@@ -58,6 +62,7 @@ describe('Artha v1.4.1 landing page', () => {
 
     await user.click(within(stagePhone).getByRole('switch', { name: 'Saring notifikasi promo' }));
     expect(within(stagePhone).getByText('Masuk antrean')).toBeInTheDocument();
+    expect(await within(stagePanel).findByText('Nonaktif')).toBeInTheDocument();
   });
 
   it('displays actual SHA-256 and copies via fallback when Clipboard API is denied', async () => {

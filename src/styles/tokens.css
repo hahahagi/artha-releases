@@ -26,6 +26,14 @@ html[data-theme="light"] {
   --warning-bg: #FDF3DA;
   --warning-border: #F0AE31;
   --phone-bezel: #181E1B;
+  --phone-nav-bg: #EEF1D9;
+  --budget-canvas: #34796B;
+  --budget-pill-track: #24594E;
+  --chip-teal-bg: #DCEEE8;
+  --chip-coral-bg: #FBE0E6;
+  --chip-mustard-bg: #F9EAC2;
+  --expense-text: #B93251;
+  --stripe-color: rgba(24, 30, 27, 0.08);
 }
 
 html[data-theme="dark"] {
@@ -51,6 +59,14 @@ html[data-theme="dark"] {
   --warning-bg: #2E2718;
   --warning-border: #DDA02B;
   --phone-bezel: #101412;
+  --phone-nav-bg: #1A211E;
+  --budget-canvas: #163830;
+  --budget-pill-track: #0F2721;
+  --chip-teal-bg: #1D352E;
+  --chip-coral-bg: #382027;
+  --chip-mustard-bg: #352B17;
+  --expense-text: #F08098;
+  --stripe-color: rgba(250, 252, 232, 0.09);
 }
 
 @layer base {
@@ -112,6 +128,16 @@ html[data-theme="dark"] {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.budget-track-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    var(--stripe-color) 4px,
+    var(--stripe-color) 8px
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
