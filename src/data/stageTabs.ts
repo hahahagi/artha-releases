@@ -1,5 +1,3 @@
-import type { ThemeMode } from '../context/ThemeContext';
-
 export type StageTabId =
   | 'dashboard'
   | 'transactions'
@@ -9,18 +7,8 @@ export type StageTabId =
   | 'input'
   | 'debts';
 
-export type ScreenshotSlug =
-  | '01-dashboard'
-  | '02-transactions'
-  | '03-budget'
-  | '04-wallets'
-  | '05-input'
-  | '06-debts'
-  | '07-notifications';
-
 export interface StageTabMeta {
   readonly id: StageTabId;
-  readonly slug: ScreenshotSlug;
   readonly label: string;
   readonly indexLabel: string;
   readonly badge?: string;
@@ -32,7 +20,6 @@ export interface StageTabMeta {
 export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   {
     id: 'dashboard',
-    slug: '01-dashboard',
     label: 'Dashboard',
     indexLabel: '01 / 07',
     title: 'Saldo & Arus Hari Ini',
@@ -46,7 +33,6 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'transactions',
-    slug: '02-transactions',
     label: 'Transaksi',
     indexLabel: '02 / 07',
     title: 'Riwayat Terurut per Hari',
@@ -60,7 +46,6 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'budget',
-    slug: '03-budget',
     label: 'Budget',
     indexLabel: '03 / 07',
     badge: 'Utama v1.4.1',
@@ -75,13 +60,12 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'notifications',
-    slug: '07-notifications',
     label: 'Notifikasi',
     indexLabel: '04 / 07',
     badge: 'Baru v1.4.1',
     title: 'Deteksi Notifikasi Hybrid',
     description:
-      'Gabungan preset bank dan pilihan aplikasi sendiri. Uji langsung cara Artha menyaring promo dan menolak OTP di bawah.',
+      'Gabungan preset bank dan pilihan aplikasi sendiri. Uji langsung cara Artha menyaring promo dan menolak OTP di layar HP atau lewat panel ini.',
     highlights: [
       'Kode OTP selalu ditolak mutlak di perangkat.',
       'Saklar saring promo bisa diubah kapan saja.',
@@ -90,7 +74,6 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'wallets',
-    slug: '04-wallets',
     label: 'Dompet',
     indexLabel: '05 / 07',
     title: 'Dompet Likuid & Simpanan',
@@ -104,7 +87,6 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'input',
-    slug: '05-input',
     label: 'Catat',
     indexLabel: '06 / 07',
     title: 'Form Catat Cepat & Bersih',
@@ -118,7 +100,6 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
   },
   {
     id: 'debts',
-    slug: '06-debts',
     label: 'Utang',
     indexLabel: '07 / 07',
     title: 'Catatan Utang & Piutang',
@@ -131,8 +112,3 @@ export const STAGE_TABS: ReadonlyArray<StageTabMeta> = [
     ],
   },
 ];
-
-export function getScreenshotUrl(slug: ScreenshotSlug, theme: ThemeMode): string {
-  const baseUrl = import.meta.env.BASE_URL || '/';
-  return `${baseUrl}screenshots/${slug}-${theme}.jpg`;
-}

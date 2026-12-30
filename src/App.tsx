@@ -276,7 +276,7 @@ export function App() {
                   <div
                     role="tablist"
                     aria-label="Tujuh layar Artha"
-                    className="mb-5 flex max-w-full items-center gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0"
+                    className="mb-5 flex max-w-full items-center gap-2 overflow-x-auto pb-1 scrollbar-hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
                   >
                     {STAGE_TABS.map((tab, index) => {
                       const isSelected = activeTab === tab.id;
@@ -449,7 +449,16 @@ export function App() {
 
                 {/* Kolom kanan: 1 bingkai HP sejajar vertikal */}
                 <div className="flex items-center justify-center">
-                  <PhoneStage activeTab={currentTabMeta} theme={theme} />
+                  <PhoneStage
+                    activeTab={currentTabMeta}
+                    theme={theme}
+                    logoSrc={logoSrc}
+                    onTabChange={setActiveTab}
+                    filterPromo={filterPromo}
+                    onToggleFilterPromo={() => setFilterPromo((prev) => !prev)}
+                    selectedNotificationId={selectedNotificationId}
+                    onSelectNotification={setSelectedNotificationId}
+                  />
                 </div>
               </div>
             </div>

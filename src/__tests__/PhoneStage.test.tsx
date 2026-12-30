@@ -1,40 +1,94 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { PhoneStage } from '../components/PhoneStage';
 import { STAGE_TABS } from '../data/stageTabs';
 
-describe('PhoneStage screenshot viewer', () => {
-  it('renders real dashboard screenshot eagerly in light mode', () => {
-    render(<PhoneStage activeTab={STAGE_TABS[0]} theme="light" />);
+describe('PhoneStage interactive React simulator', () => {
+  it('renders interactive Dashboard with dummy RupiahCountUp balance and no static screenshots', async () => {
+    const { container } = render(<PhoneStage activeTab={STAGE_TABS[0]} theme="light" />);
 
-    const img = screen.getByTestId('phone-stage-image');
-    expect(img.getAttribute('src')).toMatch(/screenshots\/01-dashboard-light\.jpg$/);
-    expect(img).toHaveAttribute('loading', 'eager');
-    expect(img).toHaveAttribute('width', '1080');
-    expect(img).toHaveAttribute('height', '2460');
+    expect(screen.getByText('Halo, Artha')).toBeInTheDocument();
+    expect(screen.getByText('Saldo Siap Pakai')).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(screen.getByText('Rp 3.450.000')).toBeInTheDocument();
+      },
+      { timeout: 1500 }
+    );
+    expect(screen.getByText('Tren Pengeluaran')).toBeInTheDocument();
+    expect(screen.getByText('Transaksi Terakhir')).toBeInTheDocument();
+
+    const imgs = container.querySelectorAll('img');
+    for (const img of imgs) {
+      expect(img.getAttribute('src') ?? '').not.toMatch(/screenshots\/.*\.jpg/i);
+    }
   });
 
-  it('swaps screenshot src cleanly across all 7 tabs and dark theme', async () => {
-    const { rerender } = render(<PhoneStage activeTab={STAGE_TABS[0]} theme="light" />);
+  it('syncs bottom navigation tabs and FAB + with onTabChange callback', async () => {
+    const user = userEvent.setup();
+    const onTabChange = vi.fn();
 
-    const expectedPairs: ReadonlyArray<readonly [string, string]> = [
-      ['Dashboard', '01-dashboard'],
-      ['Transaksi', '02-transactions'],
-      ['Budget', '03-budget'],
-      ['Notifikasi', '07-notifications'],
-      ['Dompet', '04-wallets'],
-      ['Catat', '05-input'],
-      ['Utang', '06-debts'],
+    render(<PhoneStage activeTab={STAGE_TABS[0]} theme="light" onTabChange={onTabChange} />);
+
+    await user.click(screen.getByTestId('phone-nav-transactions'));
+    expect(onTabChange).toHaveBeenCalledWith('transactions');
+
+    await user.click(screen.getByTestId('phone-nav-budget'));
+    expect(onTabChange).toHaveBeenCalledWith('budget');
+
+    await user.click(screen.getByTestId('phone-nav-wallets'));
+    expect(onTabChange).toHaveBeenCalledWith('wallets');
+
+    await user.click(screen.getByTestId('phone-fab-add'));
+    expect(onTabChange).toHaveBeenCalledWith('input');
+  });
+
+  it('renders all 7 interactive screens cleanly in dark theme without screenshot images', async () => {
+    const { rerender, container } = render(<PhoneStage activeTab={STAGE_TABS[0]} theme="dark" />);
+
+    expect(screen.getByTestId('stage-phone-stage')).toHaveAttribute('data-theme-mode', 'dark');
+
+    const expectedChecks: ReadonlyArray<{ id: string; text: string }> = [
+      { id: 'dashboard', text: 'Halo, Artha' },
+      { id: 'transactions', text: 'Riwayat Transaksi' },
+      { id: 'budget', text: 'Budget Bulanan' },
+      { id: 'notifications', text: 'Deteksi Notifikasi (Beta)' },
+      { id: 'wallets', text: 'Daftar Dompet' },
+      { id: 'input', text: 'Catat Transaksi' },
+      { id: 'debts', text: 'Total Utang' },
     ];
 
-    expect(STAGE_TABS.map((t) => [t.label, t.slug])).toEqual(expectedPairs);
-
-    for (const tab of STAGE_TABS) {
+    for (const check of expectedChecks) {
+      const tab = STAGE_TABS.find((t) => t.id === check.id)!;
       rerender(<PhoneStage activeTab={tab} theme="dark" />);
       await waitFor(() => {
-        const img = screen.getByTestId('phone-stage-image');
-        expect(img.getAttribute('src')).toMatch(new RegExp(`screenshots/${tab.slug}-dark\\.jpg$`));
+        expect(screen.getByText(check.text)).toBeInTheDocument();
       });
     }
+
+    const imgs = container.querySelectorAll('img');
+    for (const img of imgs) {
+      expect(img.getAttribute('src') ?? '').not.toMatch(/screenshots\/.*\.jpg/i);
+    }
+  });
+
+  it('runs interactive notification simulation inside Notifikasi screen', async () => {
+    const user = userEvent.setup();
+    const notificationsTab = STAGE_TABS.find((t) => t.id === 'notifications')!;
+
+    render(<PhoneStage activeTab={notificationsTab} theme="light" />);
+
+    const verdict = screen.getByTestId('phone-notification-verdict');
+    expect(within(verdict).getByText('Masuk antrean')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('phone-sim-otp_code'));
+    expect(within(verdict).getByText('Ditolak mutlak')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('phone-sim-promo_cashback'));
+    expect(within(verdict).getByText('Disaring')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('phone-promo-switch'));
+    expect(within(verdict).getByText('Masuk antrean')).toBeInTheDocument();
   });
 });

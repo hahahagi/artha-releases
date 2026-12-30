@@ -47,13 +47,16 @@ export function RupiahCountUp({
     hasAnimatedRef.current = true;
     const clampedDuration = Math.min(550, Math.max(300, durationMs));
     const startValue = Math.round(value * 0.84);
-    const startTime = performance.now();
+    let startTime: number | null = null;
     let rafId = 0;
 
     setDisplayValue(startValue);
 
     const step = (now: number) => {
-      const elapsed = now - startTime;
+      if (startTime === null) {
+        startTime = now;
+      }
+      const elapsed = Math.max(0, now - startTime);
       const progress = Math.min(1, elapsed / clampedDuration);
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplayValue(Math.round(startValue + (value - startValue) * eased));
